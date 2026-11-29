@@ -1,17 +1,17 @@
 // Main Application Controller for HOS Monthly Update Studio — Editorial & Full-View Edition
-import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_4';
-import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_4';
+import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_5';
+import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_5';
 import {
   parseNewsletterHtml,
   sortBlocksByPriority,
   parseCalendarItems,
   parseBirthdayItems,
   classifyHeading,
-} from './parser.js?v=20261129_4';
-import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_4';
-import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js?v=20261129_4';
-import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_4';
-import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_4';
+} from './parser.js?v=20261129_5';
+import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_5';
+import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js?v=20261129_5';
+import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_5';
+import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_5';
 
 const STORAGE_KEYS = {
   CATEGORY_ORDER: 'hos_studio_category_order_v1',
@@ -1053,7 +1053,9 @@ function renderPreview() {
 
   previewContainer.innerHTML = emailHtml;
   if (printMount) {
-    printMount.innerHTML = emailHtml;
+    printMount.innerHTML = emailHtml
+      .replace(/\bid="([^"]+)"/g, 'id="print_$1"')
+      .replace(/url\(#([^)]+)\)/g, 'url(#print_$1)');
   }
   if (codeContainer) {
     codeContainer.value = emailHtml;

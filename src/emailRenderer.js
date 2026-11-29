@@ -1,8 +1,8 @@
 // Editorial & Swiss Typography Newsletter Renderer with Bespoke Seasonal Illustrations
-import { CONCORDIA_BANNER_B64 } from './sampleData.js?v=20261129_4';
-import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_4';
-import { formatPersonName } from './parser.js?v=20261129_4';
-import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_4';
+import { CONCORDIA_BANNER_B64 } from './sampleData.js?v=20261129_5';
+import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_5';
+import { formatPersonName } from './parser.js?v=20261129_5';
+import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_5';
 
 const SERIF_STACK = `Georgia, 'Times New Roman', Times, serif`;
 const SANS_STACK = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;

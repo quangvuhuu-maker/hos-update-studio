@@ -19,8 +19,8 @@ export function getSeasonalHeaderSvg(themeId) {
             <stop offset="100%" stop-color="#f5d061" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <!-- Night & Pine Sky -->
-        <rect width="680" height="156" fill="url(#xmasSky)"/>
+        <!-- Clean White Background -->
+        <rect width="680" height="156" fill="#ffffff"/>
 
         <!-- Falling Snowflakes & Stars -->
         <g fill="#ffffff" opacity="0.75">
