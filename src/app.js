@@ -24,6 +24,17 @@ const STORAGE_KEYS = {
   FOOTER_NOTE: 'hos_studio_footer_note_v1',
 };
 
+const DEFAULT_FOOTER_ADDRESS = 'Van Tri Golf Compound, Thien Loc, Dong Anh, Hanoi, Vietnam';
+const LEGACY_FOOTER_ADDRESS = 'Van Tri Golf Compound, Tho Da, Kim No, Dong Anh, Hanoi, Vietnam';
+
+function loadSavedFooterAddress() {
+  const saved = localStorage.getItem(STORAGE_KEYS.FOOTER_ADDRESS);
+  if (saved === null || saved === LEGACY_FOOTER_ADDRESS) {
+    return DEFAULT_FOOTER_ADDRESS;
+  }
+  return saved;
+}
+
 const state = {
   newsletterTitle: '',
   subtitle: 'Office of the Head of School',
@@ -31,9 +42,7 @@ const state = {
   footerOrg:
     localStorage.getItem(STORAGE_KEYS.FOOTER_ORG) ??
     'Concordia International School Hanoi',
-  footerAddress:
-    localStorage.getItem(STORAGE_KEYS.FOOTER_ADDRESS) ??
-    'Van Tri Golf Compound, Tho Da, Kim No, Dong Anh, Hanoi, Vietnam',
+  footerAddress: loadSavedFooterAddress(),
   footerNote:
     localStorage.getItem(STORAGE_KEYS.FOOTER_NOTE) ??
     'Faculty & Staff Bulletin',

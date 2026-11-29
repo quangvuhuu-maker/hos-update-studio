@@ -39,7 +39,7 @@ function renderSectionKicker(kickerText, sectionNumber, theme, isPrimary = false
   const motifSvg = getSeasonalSectionMotifSvg(theme.id);
 
   return `
-    <div style="border-top: ${topBorder}; padding-top: 10px; margin-bottom: 18px;">
+    <div class="hos-section-kicker" style="border-top: ${topBorder}; padding-top: 10px; margin-bottom: 18px;">
       <div style="font-family: ${SANS_STACK}; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; color: ${theme.primary}; line-height: 1.4;">
         ${motifSvg}<span style="vertical-align: middle;">${kickerText}</span>
       </div>
@@ -189,7 +189,7 @@ function renderBirthdaysSection(block, theme, formatFirstLast, kickerHtml) {
             : ''
         }
       </div>
-      <div style="background-color: ${theme.primaryLight}; border-top: 1px solid ${theme.primaryBorder}; border-bottom: 1px solid ${theme.primaryBorder}; padding: 14px 18px;">
+      <div class="hos-keep-together" style="background-color: ${theme.primaryLight}; border-top: 1px solid ${theme.primaryBorder}; border-bottom: 1px solid ${theme.primaryBorder}; padding: 14px 18px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
           <tr>
             <td width="48%" style="vertical-align: top; padding-right: 16px;">
@@ -223,7 +223,7 @@ function renderQaSection(block, theme, kickerHtml) {
   const qaPairsHtml = (block.qaPairs || [])
     .map(
       (qa) => `
-      <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid ${theme.ruleColor};">
+      <div class="hos-keep-together" style="margin-top: 18px; padding-top: 16px; border-top: 1px solid ${theme.ruleColor};">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
           <tr>
             <td style="width: 28px; vertical-align: baseline; font-family: ${SERIF_STACK}; font-size: 15px; font-style: italic; color: ${theme.textMuted}; padding-bottom: 10px;">
@@ -321,39 +321,50 @@ function renderTables(tables, theme) {
   if (!tables || tables.length === 0) return '';
   return tables
     .map((tbl) => {
-      const rowsHtml = tbl.rows
-        .map((row, rIdx) => {
-          const isHeader = rIdx === 0;
-          const cellsHtml = row
-            .map((cell, cIdx) => {
-              const widthAttr = cIdx === 1 ? 'width="160"' : cIdx === 2 ? 'width="110"' : '';
-              if (isHeader) {
-                return `<th align="left" ${widthAttr} style="padding: 8px 12px 8px ${
-                  cIdx === 0 ? '0' : '12px'
-                }; font-family: ${SANS_STACK}; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: ${
-                  theme.textMuted
-                }; border-bottom: 1.5px solid ${theme.textMain};">${cell.text}</th>`;
-              }
-              const cellColor = cIdx === 0 ? theme.textMain : theme.textSecondary;
-              const cellSize = cIdx === 0 ? '13.5px' : '13px';
-              return `<td ${widthAttr} style="padding: 10px 12px 10px ${
-                cIdx === 0 ? '0' : '12px'
-              }; font-family: ${SANS_STACK}; font-size: ${cellSize}; color: ${cellColor}; border-bottom: 1px solid ${
-                theme.ruleColor
-              }; line-height: 1.5; vertical-align: top;">${softenExcessiveBold(
-                cell.html,
-                theme.primary
-              )}</td>`;
-            })
-            .join('');
-          return `<tr>${cellsHtml}</tr>`;
-        })
-        .join('');
+      const colCount = Math.max(...tbl.rows.map((r) => r.length), 1);
+      const getColWidth = (cIdx) => {
+        if (colCount === 3) {
+          return cIdx === 0 ? '48%' : cIdx === 1 ? '32%' : '20%';
+        }
+        if (colCount === 2) {
+          return cIdx === 0 ? '35%' : '65%';
+        }
+        return `${Math.floor(100 / colCount)}%`;
+      };
+
+      const renderRow = (row, isHeader) => {
+        const cellsHtml = row
+          .map((cell, cIdx) => {
+            const w = getColWidth(cIdx);
+            const leftPad = cIdx === 0 ? '0' : '10px';
+            if (isHeader) {
+              return `<th align="left" width="${w}" style="width: ${w}; padding: 8px 10px 8px ${leftPad}; font-family: ${SANS_STACK}; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: ${theme.textMuted}; border-bottom: 1.5px solid ${theme.textMain}; word-wrap: break-word; overflow-wrap: break-word;">${cell.text}</th>`;
+            }
+            const cellColor = cIdx === 0 ? theme.textMain : theme.textSecondary;
+            const cellSize = cIdx === 0 ? '13.5px' : '13px';
+            return `<td width="${w}" style="width: ${w}; padding: 10px 10px 10px ${leftPad}; font-family: ${SANS_STACK}; font-size: ${cellSize}; color: ${cellColor}; border-bottom: 1px solid ${theme.ruleColor}; line-height: 1.5; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word;">${softenExcessiveBold(
+              cell.html,
+              theme.primary
+            )}</td>`;
+          })
+          .join('');
+        return `<tr>${cellsHtml}</tr>`;
+      };
+
+      const headerRowHtml = tbl.rows.length > 0 ? `<thead>${renderRow(tbl.rows[0], true)}</thead>` : '';
+      const bodyRowsHtml =
+        tbl.rows.length > 1
+          ? `<tbody>${tbl.rows
+              .slice(1)
+              .map((row) => renderRow(row, false))
+              .join('')}</tbody>`
+          : '';
 
       return `
         <div style="margin: 16px 0 18px 0;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
-            ${rowsHtml}
+          <table class="hos-data-table" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; table-layout: fixed; width: 100%;">
+            ${headerRowHtml}
+            ${bodyRowsHtml}
           </table>
         </div>
       `;
@@ -383,7 +394,7 @@ function renderStandardArticle(block, theme, kickerHtml, isSubItemInSameCategory
       .join('');
 
     eventMetaHtml = `
-      <div style="margin: 14px 0; padding: 12px 16px; background-color: ${theme.primaryLight}; border-left: 2px solid ${theme.primary};">
+      <div class="hos-keep-together" style="margin: 14px 0; padding: 12px 16px; background-color: ${theme.primaryLight}; border-left: 2px solid ${theme.primary};">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
           ${metaRows}
         </table>
@@ -409,7 +420,7 @@ function renderStandardArticle(block, theme, kickerHtml, isSubItemInSameCategory
       .join('');
 
     scheduleHtml = `
-      <div style="margin: 14px 0; padding: 12px 16px; background-color: ${theme.accentLight}; border-top: 1px solid ${theme.accentBorder}; border-bottom: 1px solid ${theme.accentBorder};">
+      <div class="hos-keep-together" style="margin: 14px 0; padding: 12px 16px; background-color: ${theme.accentLight}; border-top: 1px solid ${theme.accentBorder}; border-bottom: 1px solid ${theme.accentBorder};">
         <div style="font-family: ${SANS_STACK}; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: ${theme.textMuted}; margin-bottom: 8px;">
           Evening Programme
         </div>
@@ -477,7 +488,7 @@ export function renderNewsletterEmailHtml({
   showBanner = true,
   formatBirthdayFirstLast = false,
   footerOrg = 'Concordia International School Hanoi',
-  footerAddress = 'Van Tri Golf Compound, Tho Da, Kim No, Dong Anh, Hanoi, Vietnam',
+  footerAddress = 'Van Tri Golf Compound, Thien Loc, Dong Anh, Hanoi, Vietnam',
   footerNote = 'Faculty & Staff Bulletin',
 }) {
   const bannerHtml = showBanner
@@ -542,13 +553,13 @@ export function renderNewsletterEmailHtml({
     .join('');
 
   return `
-<div style="background-color: ${theme.pageBg}; padding: 28px 12px; font-family: ${SANS_STACK}; color: ${theme.textMain}; -webkit-font-smoothing: antialiased;">
-  <div style="max-width: 680px; margin: 0 auto; background-color: #ffffff; border: 1px solid ${theme.ruleColor};">
+<div class="hos-email-outer" style="background-color: ${theme.pageBg}; padding: 28px 12px; font-family: ${SANS_STACK}; color: ${theme.textMain}; -webkit-font-smoothing: antialiased;">
+  <div class="hos-email-card" style="max-width: 680px; margin: 0 auto; background-color: #ffffff; border: 1px solid ${theme.ruleColor};">
     ${bannerHtml}
     ${seasonalHeroHtml}
 
     <!-- Editorial Masthead -->
-    <div style="padding: 30px 40px 22px 40px; border-bottom: 1px solid ${theme.ruleColor}; background-color: ${
+    <div class="hos-keep-together" style="padding: 30px 40px 22px 40px; border-bottom: 1px solid ${theme.ruleColor}; background-color: ${
     seasonalArtworkSvg ? theme.primaryLight : '#ffffff'
   };">
       <div style="font-family: ${SANS_STACK}; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.16em; color: ${theme.primary}; margin-bottom: 8px;">
@@ -560,13 +571,13 @@ export function renderNewsletterEmailHtml({
     </div>
 
     <!-- Main Editorial Body -->
-    <div style="padding: 28px 40px 36px 40px;">
+    <div class="hos-email-body" style="padding: 28px 40px 36px 40px;">
       ${introNoteHtml}
       ${sectionsHtml}
     </div>
 
     <!-- Minimalist Colophon Footer -->
-    <div style="background-color: ${theme.primaryLight}; border-top: 1px solid ${theme.ruleColor}; padding: 20px 40px; font-family: ${SANS_STACK}; font-size: 11.5px; color: ${theme.textMuted}; line-height: 1.6;">
+    <div class="hos-keep-together" style="background-color: ${theme.primaryLight}; border-top: 1px solid ${theme.ruleColor}; padding: 20px 40px; font-family: ${SANS_STACK}; font-size: 11.5px; color: ${theme.textMuted}; line-height: 1.6;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr>
           <td>
