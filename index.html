@@ -105,8 +105,9 @@
           </button>
 
           <button type="button" id="btn-open-priority-modal"
-            class="px-3 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium text-xs transition cursor-pointer">
-            Priority Rules
+            class="px-3 py-1.5 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium text-xs transition cursor-pointer"
+            title="Chỉnh sửa tên hiển thị (Kicker) và thứ tự ưu tiên các Section">
+            Section Headers &amp; Priority
           </button>
 
           <button type="button" id="btn-header-fullview"
@@ -400,9 +401,9 @@
     class="w-full max-w-2xl rounded-xl border border-slate-200 shadow-2xl p-0 overflow-hidden">
     <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
       <div>
-        <h3 class="text-sm font-semibold">Priority Hierarchy Settings</h3>
+        <h3 class="text-sm font-semibold">Section Headers &amp; Priority Hierarchy</h3>
         <p class="text-xs text-slate-400 mt-0.5">
-          Drag or reorder the default priority sequence for parsed sections.
+          Edit section header text (e.g. remove "&amp; SPOTLIGHTS") and drag to reorder priority.
         </p>
       </div>
       <button type="button" id="btn-close-priority-modal"
@@ -444,7 +445,7 @@
   </dialog>
 
   <script type="module">
-    import { initApp } from './src/app.js?v=20261129_8';
+    import { initApp } from './src/app.js?v=20261129_9';
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>

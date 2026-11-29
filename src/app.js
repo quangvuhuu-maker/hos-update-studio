@@ -1,20 +1,21 @@
 // Main Application Controller for HOS Monthly Update Studio — Editorial & Full-View Edition
-import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_8';
-import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_8';
+import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_9';
+import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_9';
 import {
   parseNewsletterHtml,
   sortBlocksByPriority,
   parseCalendarItems,
   parseBirthdayItems,
   classifyHeading,
-} from './parser.js?v=20261129_8';
-import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_8';
-import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js?v=20261129_8';
-import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_8';
-import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_8';
+} from './parser.js?v=20261129_9';
+import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_9';
+import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js?v=20261129_9';
+import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_9';
+import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_9';
 
 const STORAGE_KEYS = {
   CATEGORY_ORDER: 'hos_studio_category_order_v1',
+  CATEGORY_KICKERS: 'hos_studio_category_kickers_v1',
   PIN_ARCHIVE: 'hos_studio_pin_archive_v1',
   THEME_ID: 'hos_studio_theme_id_v1',
   BDAY_FIRST_LAST: 'hos_studio_bday_format_v1',
@@ -45,6 +46,23 @@ const state = {
 };
 
 function loadSavedCategoryOrder() {
+  let savedKickers = {};
+  try {
+    const rawKickers = localStorage.getItem(STORAGE_KEYS.CATEGORY_KICKERS);
+    if (rawKickers) {
+      savedKickers = JSON.parse(rawKickers) || {};
+    }
+  } catch (e) {
+    console.warn('Could not read saved category kickers:', e);
+  }
+
+  const withSavedKicker = (cat) => ({
+    ...cat,
+    kicker: typeof savedKickers[cat.id] === 'string' && savedKickers[cat.id].trim()
+      ? savedKickers[cat.id].trim()
+      : cat.kicker,
+  });
+
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.CATEGORY_ORDER);
     if (raw) {
@@ -64,12 +82,12 @@ function loadSavedCategoryOrder() {
         for (const id of savedIds) {
           const found = DEFAULT_CATEGORIES.find((c) => c.id === id);
           if (found && !ordered.some((c) => c.id === found.id)) {
-            ordered.push({ ...found });
+            ordered.push(withSavedKicker(found));
           }
         }
         for (const def of DEFAULT_CATEGORIES) {
           if (!ordered.some((c) => c.id === def.id)) {
-            ordered.push({ ...def });
+            ordered.push(withSavedKicker(def));
           }
         }
         return ordered;
@@ -78,7 +96,7 @@ function loadSavedCategoryOrder() {
   } catch (e) {
     console.warn('Could not read saved category order:', e);
   }
-  return DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+  return DEFAULT_CATEGORIES.map(withSavedKicker);
 }
 
 function savePrioritySettings() {
@@ -86,6 +104,11 @@ function savePrioritySettings() {
     STORAGE_KEYS.CATEGORY_ORDER,
     JSON.stringify(state.categoryOrder.map((c) => c.id))
   );
+  const kickersMap = {};
+  state.categoryOrder.forEach((c) => {
+    kickersMap[c.id] = (c.kicker || '').trim();
+  });
+  localStorage.setItem(STORAGE_KEYS.CATEGORY_KICKERS, JSON.stringify(kickersMap));
   localStorage.setItem(STORAGE_KEYS.PIN_ARCHIVE, String(state.pinArchiveBottom));
 }
 
@@ -1014,6 +1037,7 @@ function renderPreview() {
     subtitle: state.subtitle,
     introNote: state.introNote,
     blocks: state.blocks,
+    categories: state.categoryOrder,
     theme: getActiveTheme(),
     showBanner: state.showBanner,
     formatBirthdayFirstLast: state.formatBirthdayFirstLast,
@@ -1065,14 +1089,23 @@ function renderPriorityModalList() {
         draggable="true"
         data-cat-index="${idx}"
       >
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
           <span class="cursor-grab text-slate-400 select-none font-mono text-xs">::</span>
           <span class="w-6 h-6 rounded bg-slate-900 text-white text-xs font-mono flex items-center justify-center shrink-0">
             0${idx + 1}
           </span>
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1 space-y-1">
             <div class="text-xs font-semibold text-slate-800">${cat.viLabel || cat.label}</div>
-            <div class="text-[11px] text-slate-500 truncate">${cat.description}</div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-medium uppercase tracking-wider text-slate-400 shrink-0">Header text:</span>
+              <input
+                type="text"
+                data-cat-kicker="${idx}"
+                value="${(cat.kicker || '').replace(/"/g, '&quot;')}"
+                class="flex-1 px-2 py-1 text-[11px] font-mono uppercase tracking-wider bg-slate-50 focus:bg-white border border-slate-200 focus:border-[#005a34] rounded text-slate-800 focus:outline-none"
+                placeholder="${cat.label}"
+              />
+            </div>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -1093,6 +1126,15 @@ function renderPriorityModalList() {
     `
     )
     .join('');
+
+  listEl.querySelectorAll('[data-cat-kicker]').forEach((input) => {
+    input.addEventListener('input', () => {
+      const i = Number(input.getAttribute('data-cat-kicker'));
+      if (state.categoryOrder[i]) {
+        state.categoryOrder[i].kicker = input.value;
+      }
+    });
+  });
 
   listEl.querySelectorAll('[data-cat-up]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1209,6 +1251,7 @@ export async function copyRawHtmlCode() {
     subtitle: state.subtitle,
     introNote: state.introNote,
     blocks: state.blocks,
+    categories: state.categoryOrder,
     theme: getActiveTheme(),
     showBanner: state.showBanner,
     formatBirthdayFirstLast: state.formatBirthdayFirstLast,
@@ -1235,6 +1278,7 @@ export function downloadStandaloneHtmlArchive() {
     subtitle: state.subtitle,
     introNote: state.introNote,
     blocks: state.blocks,
+    categories: state.categoryOrder,
     theme,
     showBanner: state.showBanner,
     formatBirthdayFirstLast: state.formatBirthdayFirstLast,

@@ -1,17 +1,19 @@
 // Editorial & Swiss Typography Newsletter Renderer with Bespoke Seasonal Illustrations
-import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_8';
-import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_8';
-import { formatPersonName } from './parser.js?v=20261129_8';
-import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_8';
+import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_9';
+import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_9';
+import { formatPersonName } from './parser.js?v=20261129_9';
+import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_9';
 
 const SERIF_STACK = `Georgia, 'Times New Roman', Times, serif`;
 const SANS_STACK = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
 
-function getCategoryMeta(catId) {
+function getCategoryMeta(catId, categories = DEFAULT_CATEGORIES) {
   let normalizedId = catId;
   if (catId === 'featured_events') normalizedId = 'announcements';
   if (catId === 'birthdays') normalizedId = 'community_building';
+  const source = Array.isArray(categories) && categories.length > 0 ? categories : DEFAULT_CATEGORIES;
   return (
+    source.find((c) => c.id === normalizedId) ||
     DEFAULT_CATEGORIES.find((c) => c.id === normalizedId) || {
       id: catId,
       label: 'Community Building',
@@ -492,6 +494,7 @@ export function renderNewsletterEmailHtml({
   subtitle = 'Office of the Head of School',
   introNote = '',
   blocks = [],
+  categories = DEFAULT_CATEGORIES,
   theme,
   showBanner = true,
   formatBirthdayFirstLast = false,
@@ -551,7 +554,7 @@ export function renderNewsletterEmailHtml({
       let kickerHtml = '';
       if (!isSameCategory) {
         sectionCounter += 1;
-        const catMeta = getCategoryMeta(block.category);
+        const catMeta = getCategoryMeta(block.category, categories);
         kickerHtml = renderSectionKicker(
           catMeta.kicker || catMeta.label,
           sectionCounter,
