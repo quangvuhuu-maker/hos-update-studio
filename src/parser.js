@@ -1,5 +1,113 @@
 // Smart Hybrid Parser (DOM + Heuristic Rules + Contextual CTA Synthesizer + Optional Gemini AI)
 
+const PRESERVED_ACRONYMS = new Set([
+  'HOS', 'CISH', 'MUN', 'EARCOS', 'ISTE', 'ASCD', 'PD', 'AI', 'RSVP', 'Q&A',
+  'SAT', 'ACT', 'AP', 'IB', 'IT', 'HR', 'PDF', 'URL', 'AM', 'PM', 'UK', 'US',
+  'VIP', 'BBQ', 'SY26-27', 'SY27-28', 'SY25-26', 'II', 'III', 'IV', 'FAQ',
+]);
+const MINOR_WORDS = new Set([
+  '&', 'and', 'or', 'the', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'a', 'an', 'by', 'from',
+]);
+
+export function normalizeAllCapsTitle(str) {
+  if (!str) return '';
+  const letters = str.replace(/[^a-zA-Z]/g, '');
+  if (letters.length < 4 || str !== str.toUpperCase()) {
+    return str;
+  }
+  const words = str.trim().split(/\s+/);
+  return words
+    .map((word, idx) => {
+      const bare = word.replace(/^[^a-zA-Z0-9&]+|[^a-zA-Z0-9&]+$/g, '');
+      if (PRESERVED_ACRONYMS.has(bare)) return word;
+      if (bare === 'EDTECH') return word.replace('EDTECH', 'EdTech');
+      const lower = word.toLowerCase();
+      if (idx > 0 && idx < words.length - 1 && MINOR_WORDS.has(lower)) {
+        return lower;
+      }
+      return lower.replace(/[a-z]/, (ch) => ch.toUpperCase());
+    })
+    .join(' ');
+}
+
+export function normalizeAllCapsText(str) {
+  if (!str) return '';
+  const letters = str.replace(/[^a-zA-Z]/g, '');
+  if (letters.length >= 6 && str === str.toUpperCase()) {
+    let firstDone = false;
+    return str
+      .split(/(\s+)/)
+      .map((token) => {
+        if (/^\s+$/.test(token)) return token;
+        const bare = token.replace(/^[^a-zA-Z0-9&]+|[^a-zA-Z0-9&]+$/g, '');
+        if (PRESERVED_ACRONYMS.has(bare)) {
+          firstDone = true;
+          return token;
+        }
+        const lower = token.toLowerCase();
+        if (!firstDone && /[a-z]/.test(lower)) {
+          firstDone = true;
+          return lower.replace(/[a-z]/, (ch) => ch.toUpperCase());
+        }
+        return lower;
+      })
+      .join('');
+  }
+  return str.replace(/\b([A-Z]{4,}(?:[\s,&]+[A-Z]{2,})*)\b/g, (match) => {
+    const tokens = match.split(/\s+/);
+    const allAcronyms = tokens.every((t) => {
+      const b = t.replace(/[^a-zA-Z0-9&]/g, '');
+      return PRESERVED_ACRONYMS.has(b) || b.length <= 3;
+    });
+    if (allAcronyms) return match;
+    return tokens
+      .map((t, i) => {
+        const b = t.replace(/[^a-zA-Z0-9&]/g, '');
+        if (PRESERVED_ACRONYMS.has(b)) return t;
+        const l = t.toLowerCase();
+        if (i === 0) return l.replace(/[a-z]/, (ch) => ch.toUpperCase());
+        return l;
+      })
+      .join(' ');
+  });
+}
+
+export function normalizeAllCapsHtml(htmlStr) {
+  if (!htmlStr) return '';
+  const plainText = htmlStr.replace(/<[^>]+>/g, '');
+  const letters = plainText.replace(/[^a-zA-Z]/g, '');
+  if (letters.length >= 6 && plainText === plainText.toUpperCase()) {
+    let firstDone = false;
+    return htmlStr
+      .split(/(<[^>]+>)/g)
+      .map((part) => {
+        if (part.startsWith('<')) return part;
+        return part
+          .split(/(\s+)/)
+          .map((tok) => {
+            if (!tok || /^\s+$/.test(tok)) return tok;
+            const bare = tok.replace(/^[^a-zA-Z0-9&]+|[^a-zA-Z0-9&]+$/g, '');
+            if (PRESERVED_ACRONYMS.has(bare)) {
+              firstDone = true;
+              return tok;
+            }
+            const lower = tok.toLowerCase();
+            if (!firstDone && /[a-z]/.test(lower)) {
+              firstDone = true;
+              return lower.replace(/[a-z]/, (ch) => ch.toUpperCase());
+            }
+            return lower;
+          })
+          .join('');
+      })
+      .join('');
+  }
+  return htmlStr
+    .split(/(<[^>]+>)/g)
+    .map((part) => (part.startsWith('<') ? part : normalizeAllCapsText(part)))
+    .join('');
+}
+
 const MONTH_DATE_RE = /^((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:\s*[-–—]\s*(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+)?\d{1,2})?)\s+(.*)$/i;
 
 /**
@@ -561,7 +669,7 @@ export function parseNewsletterHtml(rawHtmlInput) {
   let currentBlock = null;
 
   const startNewBlock = (title, subtitle = '', forceCategory = null) => {
-    const cleanTitle = title.replace(/\s+/g, ' ').trim();
+    const cleanTitle = normalizeAllCapsTitle(title.replace(/\s+/g, ' ').trim());
     const category = forceCategory || classifyHeading(cleanTitle);
     currentBlock = {
       id: `block_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${blocks.length}`,

@@ -1,8 +1,13 @@
 // Editorial & Swiss Typography Newsletter Renderer with Bespoke Seasonal Illustrations
-import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_11';
-import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_11';
-import { formatPersonName } from './parser.js?v=20261129_11';
-import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_11';
+import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_12';
+import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_12';
+import {
+  formatPersonName,
+  normalizeAllCapsTitle,
+  normalizeAllCapsText,
+  normalizeAllCapsHtml,
+} from './parser.js?v=20261129_12';
+import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_12';
 
 const SERIF_STACK = `Georgia, 'Times New Roman', Times, serif`;
 const SANS_STACK = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
@@ -33,7 +38,7 @@ function styleInlineLinks(htmlStr, linkColor) {
 
 function softenExcessiveBold(htmlStr, linkColor) {
   if (!htmlStr) return '';
-  return styleInlineLinks(htmlStr, linkColor);
+  return styleInlineLinks(normalizeAllCapsHtml(htmlStr), linkColor);
 }
 
 function renderSectionKicker(kickerText, sectionNumber, theme, isPrimary = false, dividerStyle = 'clean') {
@@ -312,9 +317,6 @@ function renderArchiveSection(block, theme, kickerHtml) {
   return `
     <div class="hos-article-block hos-keep-together" style="margin-top: 40px; padding-top: 4px;">
       ${kickerHtml}
-      <h3 style="margin: 0 0 10px 0; font-family: ${SERIF_STACK}; font-size: 16px; font-weight: 400; color: ${theme.textMain};">
-        ${block.title || 'HOS Update Archive'}
-      </h3>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; table-layout: fixed; width: 100%; border-top: 1px solid ${theme.ruleColor}; border-bottom: 1px solid ${theme.ruleColor};">
         ${rowsHtml}
       </table>
@@ -395,7 +397,7 @@ function renderStandardArticle(block, theme, kickerHtml, isSubItemInSameCategory
             ${m.key}
           </td>
           <td style="padding: 5px 0; font-family: ${SANS_STACK}; font-size: 13.5px; color: ${theme.textMain}; vertical-align: baseline; line-height: 1.5;">
-            ${m.value}
+            ${normalizeAllCapsText(m.value)}
           </td>
         </tr>
       `
@@ -480,7 +482,7 @@ function renderStandardArticle(block, theme, kickerHtml, isSubItemInSameCategory
     <div class="${articleClass}" style="margin-bottom: 28px;">
       ${topDivider}
       <h3 style="margin: 0 0 10px 0; font-family: ${SERIF_STACK}; font-size: 18.5px; font-weight: 400; color: ${theme.textMain}; line-height: 1.35; letter-spacing: -0.01em;">
-        ${block.title}
+        ${normalizeAllCapsTitle(block.title)}
       </h3>
       ${renderCustomImages(block.images, block.imageLayout, theme)}
       ${bodyHtml}
