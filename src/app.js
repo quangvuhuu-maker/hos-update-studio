@@ -1,20 +1,20 @@
 // Main Application Controller for HOS Monthly Update Studio — Editorial & Full-View Edition
-import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_14';
-import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_14';
+import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_15';
+import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_15';
 import {
   parseNewsletterHtml,
   sortBlocksByPriority,
   parseCalendarItems,
   parseBirthdayItems,
   classifyHeading,
-} from './parser.js?v=20261129_14';
-import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_14';
+} from './parser.js?v=20261129_15';
+import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_15';
 import {
   convertSvgElementsToPngInContainer,
   getSeasonalHeaderDefaults,
-} from './seasonalArtwork.js?v=20261129_14';
-import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_14';
-import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_14';
+} from './seasonalArtwork.js?v=20261129_15';
+import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_15';
+import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_15';
 
 const STORAGE_KEYS = {
   CATEGORY_ORDER: 'hos_studio_category_order_v1',

@@ -1,13 +1,13 @@
 // Editorial & Swiss Typography Newsletter Renderer with Bespoke Seasonal Illustrations
-import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_13';
-import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_13';
+import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_15';
+import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_15';
 import {
   formatPersonName,
   normalizeAllCapsTitle,
   normalizeAllCapsText,
   normalizeAllCapsHtml,
-} from './parser.js?v=20261129_13';
-import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_13';
+} from './parser.js?v=20261129_15';
+import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_15';
 
 const SERIF_STACK = `Georgia, 'Times New Roman', Times, serif`;
 const SANS_STACK = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
@@ -74,7 +74,7 @@ function renderCtaActions(ctas, theme) {
         <a href="${cta.url}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: ${idx === 0 ? theme.primary : '#ffffff'
         }; color: ${idx === 0 ? '#ffffff' : theme.primary}; border: 1px solid ${theme.primary
         }; border-radius: 4px; padding: 6px 13px; font-family: ${SANS_STACK}; font-size: 12px; font-weight: 500; letter-spacing: 0.01em; text-decoration: none; line-height: 1.3;">
-          ${cta.label} &nbsp;&rarr;
+          ${normalizeAllCapsTitle(cta.label)} &nbsp;&rarr;
         </a>
       </td>`
     )

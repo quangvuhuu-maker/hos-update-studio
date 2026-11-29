@@ -74,9 +74,17 @@ export function normalizeAllCapsText(str) {
 
 export function normalizeAllCapsHtml(htmlStr) {
   if (!htmlStr) return '';
-  const plainText = htmlStr.replace(/<[^>]+>/g, '');
+  const plainText = htmlStr.replace(/<[^>]+>/g, '').trim();
   const letters = plainText.replace(/[^a-zA-Z]/g, '');
   if (letters.length >= 6 && plainText === plainText.toUpperCase()) {
+    const wordCount = plainText.split(/\s+/).length;
+    const isShortTitleOrLink = wordCount <= 8 && !/[.!?]$/.test(plainText);
+    if (isShortTitleOrLink) {
+      return htmlStr
+        .split(/(<[^>]+>)/g)
+        .map((part) => (part.startsWith('<') ? part : normalizeAllCapsTitle(part)))
+        .join('');
+    }
     let firstDone = false;
     return htmlStr
       .split(/(<[^>]+>)/g)
@@ -103,8 +111,27 @@ export function normalizeAllCapsHtml(htmlStr) {
       .join('');
   }
   return htmlStr
-    .split(/(<[^>]+>)/g)
-    .map((part) => (part.startsWith('<') ? part : normalizeAllCapsText(part)))
+    .split(/(<a\b[^>]*>.*?<\/a>)/gi)
+    .map((chunk) => {
+      if (/^<a\b/i.test(chunk)) {
+        return chunk.replace(/(<a\b[^>]*>)([\s\S]*?)(<\/a>)/i, (_, open, inner, close) => {
+          const innerPlain = inner.replace(/<[^>]+>/g, '').trim();
+          const innerLetters = innerPlain.replace(/[^a-zA-Z]/g, '');
+          if (innerLetters.length >= 4 && innerPlain === innerPlain.toUpperCase()) {
+            const fixed = inner
+              .split(/(<[^>]+>)/g)
+              .map((p) => (p.startsWith('<') ? p : normalizeAllCapsTitle(p)))
+              .join('');
+            return `${open}${fixed}${close}`;
+          }
+          return `${open}${inner}${close}`;
+        });
+      }
+      return chunk
+        .split(/(<[^>]+>)/g)
+        .map((part) => (part.startsWith('<') ? part : normalizeAllCapsText(part)))
+        .join('');
+    })
     .join('');
 }
 
@@ -161,7 +188,7 @@ export function synthesizeCtaLabel(anchorText, fullSentence, blockTitle = '') {
     return 'Open Full Regional PD List';
   }
 
-  return raw;
+  return normalizeAllCapsTitle(raw);
 }
 
 /**
