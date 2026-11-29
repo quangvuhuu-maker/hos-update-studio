@@ -254,6 +254,50 @@
               placeholder="Optional introductory paragraph from the Head of School..."></textarea>
           </div>
 
+          <!-- Banner & Ribbon Text Settings -->
+          <details class="group bg-slate-50 border border-slate-200 rounded px-3 py-2" id="details-banner-text">
+            <summary class="text-xs font-medium text-slate-700 cursor-pointer flex items-center justify-between select-none">
+              <span>Banner &amp; Ribbon Text (Chỉnh chữ trên Banner / Ruy-băng)</span>
+              <span class="text-[10px] text-slate-400 group-open:rotate-180 transition-transform">&#9662;</span>
+            </summary>
+            <div class="mt-2.5 pt-2 border-t border-slate-200 space-y-2 text-xs">
+              <div>
+                <label for="input-header-subtitle" class="block text-[11px] font-medium text-slate-600 mb-0.5">
+                  Header Subtitle (Dòng nhỏ trên Header xanh)
+                </label>
+                <input type="text" id="input-header-subtitle"
+                  class="w-full px-2.5 py-1 text-xs text-slate-900 bg-white border border-slate-300 rounded focus:outline-none focus:border-[#005a34]"
+                  placeholder="Office of the Head of School" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label for="input-banner-title" class="block text-[11px] font-medium text-slate-600 mb-0.5">
+                    Banner Label (Chữ vàng trên ảnh)
+                  </label>
+                  <input type="text" id="input-banner-title"
+                    class="w-full px-2.5 py-1 text-xs text-slate-900 bg-white border border-slate-300 rounded focus:outline-none focus:border-[#005a34]"
+                    placeholder="Theme default" />
+                </div>
+                <div>
+                  <label for="input-banner-tagline" class="block text-[11px] font-medium text-slate-600 mb-0.5">
+                    Banner Tagline (Lời chúc trên ảnh)
+                  </label>
+                  <input type="text" id="input-banner-tagline"
+                    class="w-full px-2.5 py-1 text-xs text-slate-900 bg-white border border-slate-300 rounded focus:outline-none focus:border-[#005a34]"
+                    placeholder="Theme default" />
+                </div>
+              </div>
+              <div>
+                <label for="input-ribbon-text" class="block text-[11px] font-medium text-slate-600 mb-0.5">
+                  Greeting Ribbon Text (Dùng khi chọn Divider: Greeting Ribbon)
+                </label>
+                <input type="text" id="input-ribbon-text"
+                  class="w-full px-2.5 py-1 text-xs text-slate-900 bg-white border border-slate-300 rounded focus:outline-none focus:border-[#005a34]"
+                  placeholder="Theme default" />
+              </div>
+            </div>
+          </details>
+
           <details class="group bg-slate-50 border border-slate-200 rounded px-3 py-2">
             <summary class="text-xs font-medium text-slate-600 cursor-pointer flex items-center justify-between">
               <span>Gemini API Configuration (Optional)</span>
@@ -460,7 +504,7 @@
   </dialog>
 
   <script type="module">
-    import { initApp } from './src/app.js?v=20261129_10';
+    import { initApp } from './src/app.js?v=20261129_11';
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>

@@ -3,7 +3,51 @@
 // Easter (Patterned Easter Eggs, Spring Blossoms), Tet (Peach/Apricot Blossoms, Lucky Envelopes, Bánh Chưng),
 // and Autumn (Pumpkins, Maple Leaves, Wheat).
 
-export function getSeasonalHeaderSvg(themeId) {
+function escapeSvgText(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function getSeasonalHeaderDefaults(themeId) {
+  switch (themeId) {
+    case 'christmas_festive':
+      return {
+        title: 'CHRISTMAS EDITION',
+        tagline: 'Season’s Greetings to Our Concordia Community',
+      };
+    case 'mid_autumn':
+      return {
+        title: 'MID-AUTUMN FESTIVAL',
+        tagline: 'Vui Tết Trung Thu • Full Moon & Community',
+      };
+    case 'easter_spring':
+      return {
+        title: 'EASTER & SPRING RENEWAL',
+        tagline: 'Celebrating Hope, Joy & New Beginnings',
+      };
+    case 'tet_lunar':
+      return {
+        title: 'CHÚC MỪNG NĂM MỚI • LUNAR NEW YEAR',
+        tagline: 'Wishing Our Community Peace, Joy & Prosperity',
+      };
+    case 'autumn_thanksgiving':
+      return {
+        title: 'AUTUMN & THANKSGIVING',
+        tagline: 'A Season of Gratitude for Our Faculty & Staff',
+      };
+    default:
+      return { title: '', tagline: '' };
+  }
+}
+
+export function getSeasonalHeaderSvg(themeId, customTitle = '', customTagline = '') {
+  const defaults = getSeasonalHeaderDefaults(themeId);
+  const titleText = escapeSvgText((customTitle || '').trim() || defaults.title);
+  const taglineText = escapeSvgText((customTagline || '').trim() || defaults.tagline);
+
   switch (themeId) {
     case 'christmas_festive':
       return `
@@ -113,8 +157,8 @@ export function getSeasonalHeaderSvg(themeId) {
         <!-- Center Festive Typography Medallion -->
         <g transform="translate(340, 68)" text-anchor="middle">
           <rect x="-175" y="-32" width="350" height="58" rx="29" fill="#072416" fill-opacity="0.58" stroke="#f5d061" stroke-width="1" stroke-opacity="0.65"/>
-          <text y="-8" fill="#f5d061" font-family="Georgia, serif" font-size="11" letter-spacing="3" font-weight="bold">CHRISTMAS EDITION</text>
-          <text y="14" fill="#ffffff" font-family="Georgia, serif" font-size="15.5" font-style="italic">Season’s Greetings to Our Concordia Community</text>
+          <text y="-8" fill="#f5d061" font-family="Georgia, serif" font-size="11" letter-spacing="3" font-weight="bold">${titleText}</text>
+          <text y="14" fill="#ffffff" font-family="Georgia, serif" font-size="15.5" font-style="italic">${taglineText}</text>
         </g>
       </svg>`;
 
@@ -192,8 +236,8 @@ export function getSeasonalHeaderSvg(themeId) {
         <!-- Center Mid-Autumn Medallion -->
         <g transform="translate(345, 78)" text-anchor="middle">
           <rect x="-145" y="-32" width="290" height="58" rx="29" fill="#091526" fill-opacity="0.6" stroke="#f5cb5c" stroke-width="1" stroke-opacity="0.7"/>
-          <text y="-8" fill="#f5cb5c" font-family="Georgia, serif" font-size="11" letter-spacing="2.8" font-weight="bold">MID-AUTUMN FESTIVAL</text>
-          <text y="14" fill="#ffffff" font-family="Georgia, serif" font-size="15" font-style="italic">Vui Tết Trung Thu &bull; Full Moon &amp; Community</text>
+          <text y="-8" fill="#f5cb5c" font-family="Georgia, serif" font-size="11" letter-spacing="2.8" font-weight="bold">${titleText}</text>
+          <text y="14" fill="#ffffff" font-family="Georgia, serif" font-size="15" font-style="italic">${taglineText}</text>
         </g>
       </svg>`;
 
@@ -251,8 +295,8 @@ export function getSeasonalHeaderSvg(themeId) {
         <!-- Center Easter Medallion -->
         <g transform="translate(340, 72)" text-anchor="middle">
           <rect x="-160" y="-30" width="320" height="54" rx="27" fill="#0b2e1f" fill-opacity="0.55" stroke="#fde68a" stroke-width="1" stroke-opacity="0.65"/>
-          <text y="-7" fill="#fde68a" font-family="Georgia, serif" font-size="11" letter-spacing="2.8" font-weight="bold">EASTER &amp; SPRING RENEWAL</text>
-          <text y="13" fill="#ffffff" font-family="Georgia, serif" font-size="15" font-style="italic">Celebrating Hope, Joy &amp; New Beginnings</text>
+          <text y="-7" fill="#fde68a" font-family="Georgia, serif" font-size="11" letter-spacing="2.8" font-weight="bold">${titleText}</text>
+          <text y="13" fill="#ffffff" font-family="Georgia, serif" font-size="15" font-style="italic">${taglineText}</text>
         </g>
       </svg>`;
 
@@ -304,8 +348,8 @@ export function getSeasonalHeaderSvg(themeId) {
         <!-- Center Tet Medallion -->
         <g transform="translate(340, 76)" text-anchor="middle">
           <rect x="-165" y="-32" width="330" height="58" rx="29" fill="#450a0a" fill-opacity="0.6" stroke="#facc15" stroke-width="1.2" stroke-opacity="0.8"/>
-          <text y="-8" fill="#facc15" font-family="Georgia, serif" font-size="11" letter-spacing="2.8" font-weight="bold">CHÚC MỪNG NĂM MỚI &bull; LUNAR NEW YEAR</text>
-          <text y="14" fill="#ffffff" font-family="Georgia, serif" font-size="15" font-style="italic">Wishing Our Community Peace, Joy &amp; Prosperity</text>
+          <text y="-8" fill="#facc15" font-family="Georgia, serif" font-size="11" letter-spacing="2.8" font-weight="bold">${titleText}</text>
+          <text y="14" fill="#ffffff" font-family="Georgia, serif" font-size="15" font-style="italic">${taglineText}</text>
         </g>
       </svg>`;
 
@@ -347,8 +391,8 @@ export function getSeasonalHeaderSvg(themeId) {
         <!-- Center Thanksgiving Medallion -->
         <g transform="translate(340, 74)" text-anchor="middle">
           <rect x="-165" y="-30" width="330" height="54" rx="27" fill="#270e05" fill-opacity="0.55" stroke="#fcd34d" stroke-width="1" stroke-opacity="0.7"/>
-          <text y="-7" fill="#fcd34d" font-family="Georgia, serif" font-size="11" letter-spacing="2.8" font-weight="bold">AUTUMN &amp; THANKSGIVING</text>
-          <text y="13" fill="#ffffff" font-family="Georgia, serif" font-size="15" font-style="italic">A Season of Gratitude for Our Faculty &amp; Staff</text>
+          <text y="-7" fill="#fcd34d" font-family="Georgia, serif" font-size="11" letter-spacing="2.8" font-weight="bold">${titleText}</text>
+          <text y="13" fill="#ffffff" font-family="Georgia, serif" font-size="15" font-style="italic">${taglineText}</text>
         </g>
       </svg>`;
 

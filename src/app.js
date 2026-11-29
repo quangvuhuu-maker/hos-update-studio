@@ -1,17 +1,20 @@
 // Main Application Controller for HOS Monthly Update Studio — Editorial & Full-View Edition
-import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_10';
-import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_10';
+import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_11';
+import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_11';
 import {
   parseNewsletterHtml,
   sortBlocksByPriority,
   parseCalendarItems,
   parseBirthdayItems,
   classifyHeading,
-} from './parser.js?v=20261129_10';
-import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_10';
-import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js?v=20261129_10';
-import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_10';
-import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_10';
+} from './parser.js?v=20261129_11';
+import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_11';
+import {
+  convertSvgElementsToPngInContainer,
+  getSeasonalHeaderDefaults,
+} from './seasonalArtwork.js?v=20261129_11';
+import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_11';
+import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_11';
 
 const STORAGE_KEYS = {
   CATEGORY_ORDER: 'hos_studio_category_order_v1',
@@ -23,12 +26,19 @@ const STORAGE_KEYS = {
   HEADER_ALIGN: 'hos_studio_header_align_v1',
   HEADER_SIZE: 'hos_studio_header_size_v1',
   DIVIDER_STYLE: 'hos_studio_divider_style_v1',
+  HEADER_SUBTITLE: 'hos_studio_header_subtitle_v1',
+  BANNER_TITLE: 'hos_studio_banner_title_v1',
+  BANNER_TAGLINE: 'hos_studio_banner_tagline_v1',
+  RIBBON_TEXT: 'hos_studio_ribbon_text_v1',
 };
 
 const state = {
   newsletterTitle: '',
-  subtitle: 'Office of the Head of School',
+  subtitle: localStorage.getItem(STORAGE_KEYS.HEADER_SUBTITLE) || 'Office of the Head of School',
   introNote: '',
+  bannerTitle: localStorage.getItem(STORAGE_KEYS.BANNER_TITLE) || '',
+  bannerTagline: localStorage.getItem(STORAGE_KEYS.BANNER_TAGLINE) || '',
+  ribbonText: localStorage.getItem(STORAGE_KEYS.RIBBON_TEXT) || '',
   headerAlign: localStorage.getItem(STORAGE_KEYS.HEADER_ALIGN) || 'left',
   headerSize: localStorage.getItem(STORAGE_KEYS.HEADER_SIZE) || 'md',
   dividerStyle: localStorage.getItem(STORAGE_KEYS.DIVIDER_STYLE) || 'clean',
@@ -228,6 +238,7 @@ function renderThemeBar() {
         state.activeThemeId = id;
         localStorage.setItem(STORAGE_KEYS.THEME_ID, id);
         renderThemeBar();
+        renderAll();
         renderPreview();
       }
     });
@@ -1046,6 +1057,9 @@ function renderPreview() {
     headerAlign: state.headerAlign,
     headerSize: state.headerSize,
     dividerStyle: state.dividerStyle,
+    bannerTitle: state.bannerTitle,
+    bannerTagline: state.bannerTagline,
+    ribbonText: state.ribbonText,
   });
 
   previewContainer.innerHTML = emailHtml;
@@ -1199,6 +1213,29 @@ function renderAll() {
   if (introInput && introInput.value !== state.introNote) {
     introInput.value = state.introNote;
   }
+
+  const activeTheme = getActiveTheme();
+  const defaults = getSeasonalHeaderDefaults(activeTheme.id);
+  const subInput = document.getElementById('input-header-subtitle');
+  if (subInput && subInput.value !== state.subtitle) {
+    subInput.value = state.subtitle;
+  }
+  const bTitleInput = document.getElementById('input-banner-title');
+  if (bTitleInput) {
+    if (bTitleInput.value !== state.bannerTitle) bTitleInput.value = state.bannerTitle;
+    bTitleInput.placeholder = defaults.title || 'N/A for Concordia Editorial';
+  }
+  const bTaglineInput = document.getElementById('input-banner-tagline');
+  if (bTaglineInput) {
+    if (bTaglineInput.value !== state.bannerTagline) bTaglineInput.value = state.bannerTagline;
+    bTaglineInput.placeholder = defaults.tagline || 'N/A for Concordia Editorial';
+  }
+  const rTextInput = document.getElementById('input-ribbon-text');
+  if (rTextInput) {
+    if (rTextInput.value !== state.ribbonText) rTextInput.value = state.ribbonText;
+    rTextInput.placeholder = activeTheme.bannerNotice || 'Greeting ribbon text...';
+  }
+
   renderThemeBar();
   renderBlocksList();
   renderPreview();
@@ -1261,6 +1298,9 @@ export async function copyRawHtmlCode() {
     headerAlign: state.headerAlign,
     headerSize: state.headerSize,
     dividerStyle: state.dividerStyle,
+    bannerTitle: state.bannerTitle,
+    bannerTagline: state.bannerTagline,
+    ribbonText: state.ribbonText,
   });
   await navigator.clipboard.writeText(emailHtml);
   showToast('Copied HTML source code to clipboard.');
@@ -1289,6 +1329,9 @@ export function downloadStandaloneHtmlArchive() {
     headerAlign: state.headerAlign,
     headerSize: state.headerSize,
     dividerStyle: state.dividerStyle,
+    bannerTitle: state.bannerTitle,
+    bannerTagline: state.bannerTagline,
+    ribbonText: state.ribbonText,
   });
 
   const fullDoc = `<!DOCTYPE html>
@@ -1532,6 +1575,46 @@ export function initApp() {
     state.introNote = e.target.value;
     renderPreview();
   });
+
+  const subInput = document.getElementById('input-header-subtitle');
+  if (subInput) {
+    subInput.value = state.subtitle;
+    subInput.addEventListener('input', (e) => {
+      state.subtitle = e.target.value;
+      localStorage.setItem(STORAGE_KEYS.HEADER_SUBTITLE, state.subtitle);
+      renderPreview();
+    });
+  }
+
+  const bTitleInput = document.getElementById('input-banner-title');
+  if (bTitleInput) {
+    bTitleInput.value = state.bannerTitle;
+    bTitleInput.addEventListener('input', (e) => {
+      state.bannerTitle = e.target.value;
+      localStorage.setItem(STORAGE_KEYS.BANNER_TITLE, state.bannerTitle);
+      renderPreview();
+    });
+  }
+
+  const bTaglineInput = document.getElementById('input-banner-tagline');
+  if (bTaglineInput) {
+    bTaglineInput.value = state.bannerTagline;
+    bTaglineInput.addEventListener('input', (e) => {
+      state.bannerTagline = e.target.value;
+      localStorage.setItem(STORAGE_KEYS.BANNER_TAGLINE, state.bannerTagline);
+      renderPreview();
+    });
+  }
+
+  const rTextInput = document.getElementById('input-ribbon-text');
+  if (rTextInput) {
+    rTextInput.value = state.ribbonText;
+    rTextInput.addEventListener('input', (e) => {
+      state.ribbonText = e.target.value;
+      localStorage.setItem(STORAGE_KEYS.RIBBON_TEXT, state.ribbonText);
+      renderPreview();
+    });
+  }
 
   const bannerToggle = document.getElementById('toggle-concordia-banner');
   if (bannerToggle) {

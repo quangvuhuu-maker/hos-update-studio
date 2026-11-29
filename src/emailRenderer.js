@@ -1,8 +1,8 @@
 // Editorial & Swiss Typography Newsletter Renderer with Bespoke Seasonal Illustrations
-import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_10';
-import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_10';
-import { formatPersonName } from './parser.js?v=20261129_10';
-import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_10';
+import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_11';
+import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_11';
+import { formatPersonName } from './parser.js?v=20261129_11';
+import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_11';
 
 const SERIF_STACK = `Georgia, 'Times New Roman', Times, serif`;
 const SANS_STACK = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
@@ -66,11 +66,9 @@ function renderCtaActions(ctas, theme) {
     .map(
       (cta, idx) => `
       <td style="padding: 4px 10px 4px 0;">
-        <a href="${cta.url}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: ${
-        idx === 0 ? theme.primary : '#ffffff'
-      }; color: ${idx === 0 ? '#ffffff' : theme.primary}; border: 1px solid ${
-        theme.primary
-      }; border-radius: 4px; padding: 6px 13px; font-family: ${SANS_STACK}; font-size: 12px; font-weight: 500; letter-spacing: 0.01em; text-decoration: none; line-height: 1.3;">
+        <a href="${cta.url}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: ${idx === 0 ? theme.primary : '#ffffff'
+        }; color: ${idx === 0 ? '#ffffff' : theme.primary}; border: 1px solid ${theme.primary
+        }; border-radius: 4px; padding: 6px 13px; font-family: ${SANS_STACK}; font-size: 12px; font-weight: 500; letter-spacing: 0.01em; text-decoration: none; line-height: 1.3;">
           ${cta.label} &nbsp;&rarr;
         </a>
       </td>`
@@ -93,9 +91,8 @@ function renderCustomImages(images, imageLayout = 'banner', theme) {
       const maxWidth = imageLayout === 'card' ? '300px' : imageLayout === 'center' ? '440px' : '100%';
       return `
         <div style="margin: 14px 0; text-align: ${imageLayout === 'center' ? 'center' : 'left'};">
-          <img src="${img.src}" alt="${img.alt || ''}" style="max-width: ${maxWidth}; width: 100%; height: auto; border-radius: 4px; display: ${
-        imageLayout === 'center' ? 'inline-block' : 'block'
-      }; border: 1px solid ${theme.ruleColor};" />
+          <img src="${img.src}" alt="${img.alt || ''}" style="max-width: ${maxWidth}; width: 100%; height: auto; border-radius: 4px; display: ${imageLayout === 'center' ? 'inline-block' : 'block'
+        }; border: 1px solid ${theme.ruleColor};" />
         </div>
       `;
     })
@@ -116,9 +113,8 @@ function renderCalendarSection(block, theme, kickerHtml) {
         .map((item, i) => {
           const isClosure = /no school|break|holiday/i.test(item);
           return `
-            <div style="font-family: ${SANS_STACK}; font-size: 14px; color: ${
-            isClosure ? theme.primary : theme.textMain
-          }; font-weight: ${isClosure ? '500' : '400'}; margin-top: ${i === 0 ? '0' : '4px'}; line-height: 1.5;">
+            <div style="font-family: ${SANS_STACK}; font-size: 14px; color: ${isClosure ? theme.primary : theme.textMain
+            }; font-weight: ${isClosure ? '500' : '400'}; margin-top: ${i === 0 ? '0' : '4px'}; line-height: 1.5;">
               ${item}
             </div>
           `;
@@ -196,11 +192,10 @@ function renderBirthdaysSection(block, theme, formatFirstLast, kickerHtml) {
         <h2 style="margin: 0; font-family: ${SERIF_STACK}; font-size: 19px; font-weight: 400; color: ${theme.textMain};">
           ${block.title || 'Faculty & Staff Birthdays'}
         </h2>
-        ${
-          block.subtitle
-            ? `<div style="font-family: ${SANS_STACK}; font-size: 12.5px; color: ${theme.textMuted}; margin-top: 3px;">${block.subtitle}</div>`
-            : ''
-        }
+        ${block.subtitle
+      ? `<div style="font-family: ${SANS_STACK}; font-size: 12.5px; color: ${theme.textMuted}; margin-top: 3px;">${block.subtitle}</div>`
+      : ''
+    }
       </div>
       <div class="hos-keep-together" style="background-color: ${theme.primaryLight}; border-top: 1px solid ${theme.primaryBorder}; border-bottom: 1px solid ${theme.primaryBorder}; padding: 14px 18px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
@@ -370,8 +365,8 @@ function renderTables(tables, theme) {
       const bodyRowsHtml =
         bodyRows.length > 0
           ? `<tbody>${bodyRows
-              .map((row, idx) => renderRow(row, false, idx === bodyRows.length - 1))
-              .join('')}</tbody>`
+            .map((row, idx) => renderRow(row, false, idx === bodyRows.length - 1))
+            .join('')}</tbody>`
           : '';
 
       return `
@@ -512,6 +507,9 @@ export function renderNewsletterEmailHtml({
   headerAlign = 'left',
   headerSize = 'md',
   dividerStyle = 'clean',
+  bannerTitle = '',
+  bannerTagline = '',
+  ribbonText = '',
 }) {
   const safeAlign = ['left', 'center', 'right'].includes(headerAlign) ? headerAlign : 'left';
   const sizeMap = {
@@ -543,22 +541,23 @@ export function renderNewsletterEmailHtml({
     `
     : '';
 
-  const seasonalArtworkSvg = getSeasonalHeaderSvg(theme.id);
+  const seasonalArtworkSvg = getSeasonalHeaderSvg(theme.id, bannerTitle, bannerTagline);
+  const resolvedRibbonText = (ribbonText || '').trim() || theme.bannerNotice;
   const heroBottomBorder =
     dividerStyle === 'accent'
       ? `2px solid ${theme.accent}`
-      : dividerStyle === 'ribbon' && theme.bannerNotice
-      ? 'none'
-      : `1px solid ${theme.ruleColor}`;
+      : dividerStyle === 'ribbon' && resolvedRibbonText
+        ? 'none'
+        : `1px solid ${theme.ruleColor}`;
   const seasonalHeroHtml = seasonalArtworkSvg
     ? `<div class="hos-seasonal-hero" style="width: 100%; overflow: hidden; border-bottom: ${heroBottomBorder};">${seasonalArtworkSvg}</div>`
     : '';
 
   const greetingRibbonHtml =
-    dividerStyle === 'ribbon' && theme.bannerNotice
+    dividerStyle === 'ribbon' && resolvedRibbonText
       ? `
       <div class="hos-keep-together" style="background-color: ${theme.primaryLight}; border-top: 1px solid ${theme.primaryBorder}; border-bottom: 1px solid ${theme.primaryBorder}; padding: 8px 40px; text-align: center; font-family: ${SERIF_STACK}; font-size: 12px; font-style: italic; color: ${theme.primary}; letter-spacing: 0.02em;">
-        ${theme.bannerNotice}
+        ${resolvedRibbonText}
       </div>
     `
       : '';
@@ -615,8 +614,7 @@ export function renderNewsletterEmailHtml({
   const fallbackMastheadHtml = !showBanner
     ? `
     <!-- Editorial Masthead (Shown when green Concordia header is off) -->
-    <div class="hos-keep-together" style="padding: 30px 40px 22px 40px; border-bottom: 1px solid ${theme.ruleColor}; background-color: ${
-      seasonalArtworkSvg ? theme.primaryLight : '#ffffff'
+    <div class="hos-keep-together" style="padding: 30px 40px 22px 40px; border-bottom: 1px solid ${theme.ruleColor}; background-color: ${seasonalArtworkSvg ? theme.primaryLight : '#ffffff'
     }; text-align: ${safeAlign};">
       <div style="font-family: ${SANS_STACK}; font-size: ${sz.fallbackSub}; font-weight: 500; text-transform: uppercase; letter-spacing: 0.16em; color: ${theme.primary}; margin-bottom: 8px;">
         ${subtitle}

@@ -122,7 +122,7 @@ export const THEMES = {
     textSecondary: '#37473f',
     textMuted: '#64746c',
     ruleColor: '#e2e8e5',
-    bannerNotice: '',
+    bannerNotice: 'Concordia International School Hanoi • Faculty & Staff Bulletin',
   },
   christmas_festive: {
     id: 'christmas_festive',
@@ -142,7 +142,7 @@ export const THEMES = {
     textSecondary: '#483839',
     textMuted: '#736062',
     ruleColor: '#e8dfdf',
-    bannerNotice: 'Season’s Greetings & Merry Christmas to the Concordia Community',
+    bannerNotice: 'Wishing our Concordia families, faculty & staff a joyful holiday break',
   },
   tet_lunar: {
     id: 'tet_lunar',
