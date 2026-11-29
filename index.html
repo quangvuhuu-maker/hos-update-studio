@@ -267,7 +267,7 @@
                 </label>
                 <input type="text" id="input-header-subtitle"
                   class="w-full px-2.5 py-1 text-xs text-slate-900 bg-white border border-slate-300 rounded focus:outline-none focus:border-[#005a34]"
-                  placeholder="Office of the Head of School" />
+                  placeholder="Head of School" />
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
@@ -294,6 +294,16 @@
                 <input type="text" id="input-ribbon-text"
                   class="w-full px-2.5 py-1 text-xs text-slate-900 bg-white border border-slate-300 rounded focus:outline-none focus:border-[#005a34]"
                   placeholder="Theme default" />
+              </div>
+              <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/80">
+                <button type="button" id="btn-reset-header-defaults"
+                  class="text-[11px] font-medium text-slate-500 hover:text-slate-800 cursor-pointer">
+                  Reset Defaults
+                </button>
+                <button type="button" id="btn-save-header-defaults"
+                  class="px-3 py-1 rounded bg-[#005a34] hover:bg-[#004528] text-white text-[11px] font-medium cursor-pointer transition">
+                  Save for Next Time (Lưu cho lần sau)
+                </button>
               </div>
             </div>
           </details>
@@ -504,7 +514,7 @@
   </dialog>
 
   <script type="module">
-    import { initApp } from './src/app.js?v=20261129_12';
+    import { initApp } from './src/app.js?v=20261129_13';
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>

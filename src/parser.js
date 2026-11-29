@@ -770,7 +770,7 @@ export function parseNewsletterHtml(rawHtmlInput) {
         startNewBlock('Faculty & Staff Birthdays', bdayMatch[1].trim(), 'community_building');
       } else if (/^CALENDAR\s*[-–—]\s*(.+)$/i.test(info.normalizedText)) {
         const calMatch = info.normalizedText.match(/^CALENDAR\s*[-–—]\s*(.+)$/i);
-        startNewBlock('Major Calendar & Events', calMatch[1].trim(), 'calendar');
+        startNewBlock('Major Events', calMatch[1].trim(), 'calendar');
       } else {
         startNewBlock(info.normalizedText);
       }

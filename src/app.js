@@ -1,26 +1,27 @@
 // Main Application Controller for HOS Monthly Update Studio — Editorial & Full-View Edition
-import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_12';
-import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_12';
+import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_13';
+import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_13';
 import {
   parseNewsletterHtml,
   sortBlocksByPriority,
   parseCalendarItems,
   parseBirthdayItems,
   classifyHeading,
-} from './parser.js?v=20261129_12';
-import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_12';
+} from './parser.js?v=20261129_13';
+import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_13';
 import {
   convertSvgElementsToPngInContainer,
   getSeasonalHeaderDefaults,
-} from './seasonalArtwork.js?v=20261129_12';
-import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_12';
-import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_12';
+} from './seasonalArtwork.js?v=20261129_13';
+import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_13';
+import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_13';
 
 const STORAGE_KEYS = {
   CATEGORY_ORDER: 'hos_studio_category_order_v1',
   CATEGORY_KICKERS: 'hos_studio_category_kickers_v1',
   PIN_ARCHIVE: 'hos_studio_pin_archive_v1',
   THEME_ID: 'hos_studio_theme_id_v1',
+  SHOW_BANNER: 'hos_studio_show_banner_v1',
   BDAY_FIRST_LAST: 'hos_studio_bday_format_v1',
   GEMINI_KEY: 'hos_studio_gemini_key_v1',
   HEADER_ALIGN: 'hos_studio_header_align_v1',
@@ -32,9 +33,17 @@ const STORAGE_KEYS = {
   RIBBON_TEXT: 'hos_studio_ribbon_text_v1',
 };
 
+function loadSavedHeaderSubtitle() {
+  const saved = localStorage.getItem(STORAGE_KEYS.HEADER_SUBTITLE);
+  if (saved === null || saved === 'Office of the Head of School') {
+    return 'Head of School';
+  }
+  return saved;
+}
+
 const state = {
   newsletterTitle: '',
-  subtitle: localStorage.getItem(STORAGE_KEYS.HEADER_SUBTITLE) || 'Office of the Head of School',
+  subtitle: loadSavedHeaderSubtitle(),
   introNote: '',
   bannerTitle: localStorage.getItem(STORAGE_KEYS.BANNER_TITLE) || '',
   bannerTagline: localStorage.getItem(STORAGE_KEYS.BANNER_TAGLINE) || '',
@@ -46,7 +55,7 @@ const state = {
   categoryOrder: loadSavedCategoryOrder(),
   pinArchiveBottom: localStorage.getItem(STORAGE_KEYS.PIN_ARCHIVE) !== 'false',
   activeThemeId: localStorage.getItem(STORAGE_KEYS.THEME_ID) || 'concordia_classic',
-  showBanner: true,
+  showBanner: localStorage.getItem(STORAGE_KEYS.SHOW_BANNER) !== 'false',
   formatBirthdayFirstLast: localStorage.getItem(STORAGE_KEYS.BDAY_FIRST_LAST) === 'true',
   previewMode: 'desktop', // 'desktop' | 'mobile' | 'full' | 'html'
   isFullView: false,
@@ -1621,9 +1630,46 @@ export function initApp() {
     bannerToggle.checked = state.showBanner;
     bannerToggle.addEventListener('change', (e) => {
       state.showBanner = e.target.checked;
+      localStorage.setItem(STORAGE_KEYS.SHOW_BANNER, String(state.showBanner));
       renderPreview();
     });
   }
+
+  document.getElementById('btn-save-header-defaults')?.addEventListener('click', () => {
+    localStorage.setItem(STORAGE_KEYS.HEADER_SUBTITLE, state.subtitle);
+    localStorage.setItem(STORAGE_KEYS.BANNER_TITLE, state.bannerTitle);
+    localStorage.setItem(STORAGE_KEYS.BANNER_TAGLINE, state.bannerTagline);
+    localStorage.setItem(STORAGE_KEYS.RIBBON_TEXT, state.ribbonText);
+    localStorage.setItem(STORAGE_KEYS.HEADER_ALIGN, state.headerAlign);
+    localStorage.setItem(STORAGE_KEYS.HEADER_SIZE, state.headerSize);
+    localStorage.setItem(STORAGE_KEYS.DIVIDER_STYLE, state.dividerStyle);
+    localStorage.setItem(STORAGE_KEYS.SHOW_BANNER, String(state.showBanner));
+    showToast('Đã lưu toàn bộ cấu hình Header & Banner cho các lần sau!');
+  });
+
+  document.getElementById('btn-reset-header-defaults')?.addEventListener('click', () => {
+    state.subtitle = 'Head of School';
+    state.bannerTitle = '';
+    state.bannerTagline = '';
+    state.ribbonText = '';
+    state.headerAlign = 'left';
+    state.headerSize = 'md';
+    state.showBanner = true;
+
+    localStorage.removeItem(STORAGE_KEYS.HEADER_SUBTITLE);
+    localStorage.removeItem(STORAGE_KEYS.BANNER_TITLE);
+    localStorage.removeItem(STORAGE_KEYS.BANNER_TAGLINE);
+    localStorage.removeItem(STORAGE_KEYS.RIBBON_TEXT);
+    localStorage.setItem(STORAGE_KEYS.HEADER_ALIGN, 'left');
+    localStorage.setItem(STORAGE_KEYS.HEADER_SIZE, 'md');
+    localStorage.setItem(STORAGE_KEYS.SHOW_BANNER, 'true');
+
+    if (bannerToggle) bannerToggle.checked = true;
+    updateHeaderAlignButtons();
+    updateHeaderSizeButtons();
+    renderAll();
+    showToast('Đã khôi phục mặc định Header & Banner.');
+  });
 
   const bdayToggle = document.getElementById('toggle-birthday-format');
   if (bdayToggle) {

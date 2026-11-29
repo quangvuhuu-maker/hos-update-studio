@@ -1,13 +1,13 @@
 // Editorial & Swiss Typography Newsletter Renderer with Bespoke Seasonal Illustrations
-import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_12';
-import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_12';
+import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_13';
+import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_13';
 import {
   formatPersonName,
   normalizeAllCapsTitle,
   normalizeAllCapsText,
   normalizeAllCapsHtml,
-} from './parser.js?v=20261129_12';
-import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_12';
+} from './parser.js?v=20261129_13';
+import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_13';
 
 const SERIF_STACK = `Georgia, 'Times New Roman', Times, serif`;
 const SANS_STACK = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
@@ -143,7 +143,7 @@ function renderCalendarSection(block, theme, kickerHtml) {
     <div style="margin-bottom: 36px;">
       ${kickerHtml}
       <h2 style="margin: 0 0 14px 0; font-family: ${SERIF_STACK}; font-size: 20px; font-weight: 400; color: ${theme.textMain}; letter-spacing: -0.01em;">
-        ${block.title || 'Major Calendar & Events'}
+        ${block.title || 'Major Events'}
       </h2>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; border-top: 1px solid ${theme.ruleColor}; border-bottom: 1px solid ${theme.ruleColor};">
         ${rowsHtml}
@@ -499,7 +499,7 @@ function renderStandardArticle(block, theme, kickerHtml, isSubItemInSameCategory
  */
 export function renderNewsletterEmailHtml({
   newsletterTitle,
-  subtitle = 'Office of the Head of School',
+  subtitle = 'Head of School',
   introNote = '',
   blocks = [],
   categories = DEFAULT_CATEGORIES,

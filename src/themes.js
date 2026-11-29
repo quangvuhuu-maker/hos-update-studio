@@ -3,8 +3,8 @@
 export const DEFAULT_CATEGORIES = [
   {
     id: 'calendar',
-    label: 'Major Calendar & Events',
-    viLabel: 'Lịch Sự Kiện Chính (Major Calendar)',
+    label: 'Major Events',
+    viLabel: 'Lịch Sự Kiện Chính (Major Events)',
     description: 'Key dates, school holidays, staff meetings, early release, and athletics.',
     defaultRank: 1,
     kicker: 'CALENDAR OF EVENTS',
