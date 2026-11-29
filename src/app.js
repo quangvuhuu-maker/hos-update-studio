@@ -1,20 +1,20 @@
 // Main Application Controller for HOS Monthly Update Studio — Editorial & Full-View Edition
-import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_13';
-import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_13';
+import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_14';
+import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_14';
 import {
   parseNewsletterHtml,
   sortBlocksByPriority,
   parseCalendarItems,
   parseBirthdayItems,
   classifyHeading,
-} from './parser.js?v=20261129_13';
-import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_13';
+} from './parser.js?v=20261129_14';
+import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_14';
 import {
   convertSvgElementsToPngInContainer,
   getSeasonalHeaderDefaults,
-} from './seasonalArtwork.js?v=20261129_13';
-import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_13';
-import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_13';
+} from './seasonalArtwork.js?v=20261129_14';
+import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_14';
+import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_14';
 
 const STORAGE_KEYS = {
   CATEGORY_ORDER: 'hos_studio_category_order_v1',
@@ -489,6 +489,19 @@ function renderBlocksList() {
                 </div>
               </div>
 
+              <div>
+                <label class="block text-[11px] font-medium text-slate-600 mb-1">
+                  Subtitle / Note (Optional — xóa trống nếu không muốn hiển thị)
+                </label>
+                <input
+                  type="text"
+                  data-edit-subtitle="${block.id}"
+                  value="${(block.subtitle || '').replace(/"/g, '&quot;')}"
+                  placeholder="Optional note under heading..."
+                  class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-slate-700 focus:outline-none focus:border-[#005a34]"
+                />
+              </div>
+
               ${isArchive
             ? archiveEditorHtml
             : `
@@ -753,6 +766,17 @@ function bindBlockListEvents(listEl) {
       const block = state.blocks.find((b) => b.id === id);
       if (block) {
         block.title = input.value;
+        renderPreview();
+      }
+    });
+  });
+
+  listEl.querySelectorAll('[data-edit-subtitle]').forEach((input) => {
+    input.addEventListener('input', () => {
+      const id = input.getAttribute('data-edit-subtitle');
+      const block = state.blocks.find((b) => b.id === id);
+      if (block) {
+        block.subtitle = input.value;
         renderPreview();
       }
     });
