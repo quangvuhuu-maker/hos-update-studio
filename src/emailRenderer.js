@@ -1,8 +1,8 @@
 // Editorial & Swiss Typography Newsletter Renderer with Bespoke Seasonal Illustrations
-import { CONCORDIA_BANNER_B64 } from './sampleData.js?v=20261129_3';
-import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_3';
-import { formatPersonName } from './parser.js?v=20261129_3';
-import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_3';
+import { CONCORDIA_BANNER_B64 } from './sampleData.js?v=20261129_4';
+import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_4';
+import { formatPersonName } from './parser.js?v=20261129_4';
+import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_4';
 
 const SERIF_STACK = `Georgia, 'Times New Roman', Times, serif`;
 const SANS_STACK = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
@@ -502,14 +502,14 @@ export function renderNewsletterEmailHtml({
   const bannerHtml = showBanner
     ? `
       <div style="background-color: #005a34; text-align: center;">
-        <img src="${CONCORDIA_BANNER_B64}" alt="Concordia International School Hanoi" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto;" />
+        <img class="hos-banner-img" src="${CONCORDIA_BANNER_B64}" alt="Concordia International School Hanoi" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto;" />
       </div>
     `
     : '';
 
   const seasonalArtworkSvg = getSeasonalHeaderSvg(theme.id);
   const seasonalHeroHtml = seasonalArtworkSvg
-    ? `<div style="width: 100%; overflow: hidden; border-bottom: 2px solid ${theme.accent};">${seasonalArtworkSvg}</div>`
+    ? `<div class="hos-seasonal-hero" style="width: 100%; overflow: hidden; border-bottom: 2px solid ${theme.accent};">${seasonalArtworkSvg}</div>`
     : '';
 
   const introNoteHtml = introNote.trim()
@@ -560,6 +560,8 @@ export function renderNewsletterEmailHtml({
     })
     .join('');
 
+  const footerTheme = THEMES.concordia_classic;
+
   return `
 <div class="hos-email-outer" style="background-color: ${theme.pageBg}; padding: 28px 12px; font-family: ${SANS_STACK}; color: ${theme.textMain}; -webkit-font-smoothing: antialiased;">
   <div class="hos-email-card" style="max-width: 680px; margin: 0 auto; background-color: #ffffff; border: 1px solid ${theme.ruleColor};">
@@ -584,19 +586,19 @@ export function renderNewsletterEmailHtml({
       ${sectionsHtml}
     </div>
 
-    <!-- Minimalist Colophon Footer -->
-    <div class="hos-keep-together" style="background-color: ${theme.primaryLight}; border-top: 1px solid ${theme.ruleColor}; padding: 20px 40px; font-family: ${SANS_STACK}; font-size: 11.5px; color: ${theme.textMuted}; line-height: 1.6;">
+    <!-- Minimalist Colophon Footer (Always Concordia Editorial Green) -->
+    <div class="hos-keep-together" style="background-color: ${footerTheme.primaryLight}; border-top: 1px solid ${footerTheme.ruleColor}; padding: 20px 40px; font-family: ${SANS_STACK}; font-size: 11.5px; color: ${footerTheme.textMuted}; line-height: 1.6;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr>
           <td>
             ${
               footerOrg
-                ? `<strong style="color: ${theme.textMain}; font-weight: 600;">${footerOrg}</strong><br/>`
+                ? `<strong style="color: ${footerTheme.textMain}; font-weight: 600;">${footerOrg}</strong><br/>`
                 : ''
             }
             ${footerAddress ? footerAddress.replace(/\n/g, '<br/>') : ''}
           </td>
-          <td align="right" style="vertical-align: bottom; color: ${theme.textMuted};">
+          <td align="right" style="vertical-align: bottom; color: ${footerTheme.textMuted};">
             ${footerNote || ''}
           </td>
         </tr>

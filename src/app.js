@@ -1,17 +1,17 @@
 // Main Application Controller for HOS Monthly Update Studio — Editorial & Full-View Edition
-import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_3';
-import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_3';
+import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_4';
+import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_4';
 import {
   parseNewsletterHtml,
   sortBlocksByPriority,
   parseCalendarItems,
   parseBirthdayItems,
   classifyHeading,
-} from './parser.js?v=20261129_3';
-import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_3';
-import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js?v=20261129_3';
-import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_3';
-import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_3';
+} from './parser.js?v=20261129_4';
+import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_4';
+import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js?v=20261129_4';
+import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_4';
+import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_4';
 
 const STORAGE_KEYS = {
   CATEGORY_ORDER: 'hos_studio_category_order_v1',
@@ -1412,6 +1412,20 @@ function applyPrintPageStyles(mode = 'seamless') {
           width: 100% !important;
           border: none !important;
           margin: 0 !important;
+        }
+        #print-only-mount .hos-banner-img {
+          max-width: 100% !important;
+          width: 100% !important;
+          height: auto !important;
+          display: block !important;
+        }
+        #print-only-mount .hos-seasonal-hero {
+          width: 100% !important;
+        }
+        #print-only-mount .hos-seasonal-hero svg {
+          width: 100% !important;
+          height: auto !important;
+          display: block !important;
         }
         #print-only-mount .hos-email-body {
           padding: 18px 4px 12px 4px !important;
