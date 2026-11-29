@@ -40,10 +40,6 @@ export function getSeasonalHeaderSvg(themeId) {
           </g>
         </g>
 
-        <!-- Glowing Star of Bethlehem -->
-        <circle cx="84" cy="26" r="22" fill="url(#starGlow)"/>
-        <polygon points="84,10 87,21 98,24 87,27 84,38 81,27 70,24 81,21" fill="#ffeba8"/>
-
         <!-- Snow Hills Ground -->
         <path d="M0,132 Q140,114 310,130 T680,124 L680,156 L0,156 Z" fill="#e8f1ee" opacity="0.92"/>
         <path d="M0,140 Q220,126 440,138 T680,134 L680,156 L0,156 Z" fill="#ffffff"/>
@@ -54,6 +50,7 @@ export function getSeasonalHeaderSvg(themeId) {
           <polygon points="24,0 4,32 44,32" fill="#0d3b26"/>
           <polygon points="24,18 0,54 48,54" fill="#0d3b26"/>
           <polygon points="24,36 -4,78 52,78" fill="#0a301e"/>
+          <polygon points="24,-10 25.8,-5.5 30.5,-5.5 26.8,-2.8 28.2,1.8 24,-1 19.8,1.8 21.2,-2.8 17.5,-5.5 22.2,-5.5" fill="#f5d061"/>
         </g>
         <!-- Main Decorated Christmas Tree -->
         <g transform="translate(60, 32)">
@@ -72,6 +69,7 @@ export function getSeasonalHeaderSvg(themeId) {
           <circle cx="12" cy="72" r="3.2" fill="#f5d061"/>
           <circle cx="28" cy="74" r="3.2" fill="#d9383a"/>
           <circle cx="38" cy="68" r="2.6" fill="#ffeba8"/>
+          <polygon points="24,-12 26.2,-6.2 32.2,-6.2 27.4,-2.6 29.2,3.2 24,-0.4 18.8,3.2 20.6,-2.6 15.8,-6.2 21.8,-6.2" fill="#f5d061"/>
         </g>
 
         <!-- Right Side: Charming Snowman (Người tuyết) & Pine Tree -->

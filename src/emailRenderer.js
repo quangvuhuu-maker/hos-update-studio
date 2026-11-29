@@ -1,8 +1,8 @@
 // Editorial & Swiss Typography Newsletter Renderer with Bespoke Seasonal Illustrations
-import { CONCORDIA_BANNER_B64 } from './sampleData.js?v=20261129_6';
-import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_6';
-import { formatPersonName } from './parser.js?v=20261129_6';
-import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_6';
+import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_7';
+import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_7';
+import { formatPersonName } from './parser.js?v=20261129_7';
+import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_7';
 
 const SERIF_STACK = `Georgia, 'Times New Roman', Times, serif`;
 const SANS_STACK = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
@@ -495,11 +495,27 @@ export function renderNewsletterEmailHtml({
   theme,
   showBanner = true,
   formatBirthdayFirstLast = false,
+  headerAlign = 'left',
 }) {
+  const safeAlign = ['left', 'center', 'right'].includes(headerAlign) ? headerAlign : 'left';
   const bannerHtml = showBanner
     ? `
-      <div style="background-color: #005a34; text-align: center;">
-        <img class="hos-banner-img" src="${CONCORDIA_BANNER_B64}" alt="Concordia International School Hanoi" style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto;" />
+      <div class="hos-keep-together" style="background-color: #006140;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; width: 100%; background-color: #006140;">
+          <tr>
+            <td width="46%" style="width: 46%; vertical-align: middle; background-color: #006140; padding: 0;">
+              <img class="hos-banner-img" src="${CONCORDIA_BANNER_LEFT_B64 || CONCORDIA_BANNER_B64}" alt="Concordia International School Hanoi" style="width: 100%; height: auto; display: block;" />
+            </td>
+            <td width="54%" style="width: 54%; vertical-align: middle; background-color: #006140; padding: 10px 26px 10px 16px; text-align: ${safeAlign};">
+              <div style="font-family: ${SANS_STACK}; font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; color: #c8e0d4; margin-bottom: 4px; line-height: 1.3;">
+                ${subtitle}
+              </div>
+              <div style="font-family: ${SERIF_STACK}; font-size: 16.5px; font-weight: 400; color: #ffffff; letter-spacing: -0.01em; line-height: 1.25;">
+                ${newsletterTitle || 'HOS Monthly Update'}
+              </div>
+            </td>
+          </tr>
+        </table>
       </div>
     `
     : '';
@@ -557,23 +573,27 @@ export function renderNewsletterEmailHtml({
     })
     .join('');
 
-  return `
-<div class="hos-email-outer" style="background-color: ${theme.pageBg}; padding: 28px 12px; font-family: ${SANS_STACK}; color: ${theme.textMain}; -webkit-font-smoothing: antialiased;">
-  <div class="hos-email-card" style="max-width: 680px; margin: 0 auto; background-color: #ffffff; border: 1px solid ${theme.ruleColor};">
-    ${bannerHtml}
-    ${seasonalHeroHtml}
-
-    <!-- Editorial Masthead -->
+  const fallbackMastheadHtml = !showBanner
+    ? `
+    <!-- Editorial Masthead (Shown when green Concordia header is off) -->
     <div class="hos-keep-together" style="padding: 30px 40px 22px 40px; border-bottom: 1px solid ${theme.ruleColor}; background-color: ${
-    seasonalArtworkSvg ? theme.primaryLight : '#ffffff'
-  };">
+      seasonalArtworkSvg ? theme.primaryLight : '#ffffff'
+    }; text-align: ${safeAlign};">
       <div style="font-family: ${SANS_STACK}; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.16em; color: ${theme.primary}; margin-bottom: 8px;">
         ${subtitle}
       </div>
       <h1 style="margin: 0; font-family: ${SERIF_STACK}; font-size: 26px; font-weight: 400; color: ${theme.textMain}; letter-spacing: -0.02em; line-height: 1.25;">
         ${newsletterTitle || 'HOS Monthly Update'}
       </h1>
-    </div>
+    </div>`
+    : '';
+
+  return `
+<div class="hos-email-outer" style="background-color: ${theme.pageBg}; padding: 28px 12px; font-family: ${SANS_STACK}; color: ${theme.textMain}; -webkit-font-smoothing: antialiased;">
+  <div class="hos-email-card" style="max-width: 680px; margin: 0 auto; background-color: #ffffff; border: 1px solid ${theme.ruleColor};">
+    ${bannerHtml}
+    ${seasonalHeroHtml}
+    ${fallbackMastheadHtml}
 
     <!-- Main Editorial Body -->
     <div class="hos-email-body" style="padding: 28px 40px 36px 40px;">

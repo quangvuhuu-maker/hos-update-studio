@@ -193,9 +193,20 @@
           </div>
 
           <div>
-            <label for="input-newsletter-title" class="block text-xs font-medium text-slate-600 mb-1">
-              Publication Title
-            </label>
+            <div class="flex items-center justify-between mb-1">
+              <label for="input-newsletter-title" class="block text-xs font-medium text-slate-600">
+                Publication Title
+              </label>
+              <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded border border-slate-200" title="Căn chỉnh text trên Header">
+                <span class="text-[10px] text-slate-500 px-1">Align:</span>
+                <button type="button" data-header-align="left"
+                  class="px-2 py-0.5 text-[11px] font-medium rounded-xs bg-slate-900 text-white cursor-pointer transition">Left</button>
+                <button type="button" data-header-align="center"
+                  class="px-2 py-0.5 text-[11px] font-medium rounded-xs text-slate-600 hover:text-slate-900 cursor-pointer transition">Center</button>
+                <button type="button" data-header-align="right"
+                  class="px-2 py-0.5 text-[11px] font-medium rounded-xs text-slate-600 hover:text-slate-900 cursor-pointer transition">Right</button>
+              </div>
+            </div>
             <input type="text" id="input-newsletter-title"
               class="w-full px-3 py-1.5 text-sm font-medium text-slate-900 bg-white border border-slate-300 rounded focus:outline-none focus:border-[#005a34]"
               placeholder="HOS Monthly Update - November 10, 2026" />
@@ -422,7 +433,7 @@
   </dialog>
 
   <script type="module">
-    import { initApp } from './src/app.js?v=20261129_6';
+    import { initApp } from './src/app.js?v=20261129_7';
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
