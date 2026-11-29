@@ -444,9 +444,20 @@ function isMajorSectionHeader(info, currentCategory) {
     return false;
   }
 
-  // If it's all bold, no links, and between 10 and 110 chars, check if it's a sub-section of Personnel or a new Featured Event
-  if (info.isAllBold && info.links.length === 0 && t.length >= 10 && t.length <= 110) {
-    // Keep Personnel sub-topics either as distinct personnel cards or structured items
+  // If it's all bold, and between 10 and 110 chars, treat as a section header
+  // (Supports both plain bold headings and bold headings that are a single whole-line link like "CHRISTMAS 2026 TRAVEL FORM")
+  const isWholeLineLinkHeader =
+    info.links.length === 1 &&
+    (info.links[0].text || '').trim().length >= t.length * 0.85 &&
+    !/^(local|overseas)\s+emergency\s+contact/i.test(t) &&
+    !/[.!?]$/.test(t);
+
+  const isAllCapsHeading = t.replace(/[^a-zA-Z]/g, '').length >= 4 && t === t.toUpperCase();
+
+  if (
+    (info.isAllBold && (info.links.length === 0 || isWholeLineLinkHeader) && t.length >= 10 && t.length <= 110) ||
+    (isWholeLineLinkHeader && isAllCapsHeading && t.length >= 10 && t.length <= 110)
+  ) {
     return true;
   }
 
@@ -544,7 +555,16 @@ function enrichBlockStructure(block) {
   const ctas = [];
   const seenUrls = new Set();
 
-  // Extract CTAs from all paragraphs in block
+  // Extract CTAs from header links (if the section heading itself was a hyperlink) and all paragraphs in block
+  for (const hl of block.headerLinks || []) {
+    if (!hl.url || seenUrls.has(hl.url) || block.category === 'archive') continue;
+    seenUrls.add(hl.url);
+    ctas.push({
+      label: synthesizeCtaLabel(hl.text, hl.text, block.title),
+      url: hl.url,
+    });
+  }
+
   for (const p of block.paragraphs) {
     for (const l of p.links || []) {
       if (!l.url || seenUrls.has(l.url)) continue;
@@ -800,6 +820,9 @@ export function parseNewsletterHtml(rawHtmlInput) {
         startNewBlock('Major Events', calMatch[1].trim(), 'calendar');
       } else {
         startNewBlock(info.normalizedText);
+        if (info.links && info.links.length > 0) {
+          currentBlock.headerLinks = info.links;
+        }
       }
       continue;
     }
