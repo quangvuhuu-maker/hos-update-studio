@@ -1,17 +1,17 @@
 // Main Application Controller for HOS Monthly Update Studio — Editorial & Full-View Edition
-import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_5';
-import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_5';
+import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_6';
+import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_6';
 import {
   parseNewsletterHtml,
   sortBlocksByPriority,
   parseCalendarItems,
   parseBirthdayItems,
   classifyHeading,
-} from './parser.js?v=20261129_5';
-import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_5';
-import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js?v=20261129_5';
-import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_5';
-import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_5';
+} from './parser.js?v=20261129_6';
+import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_6';
+import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js?v=20261129_6';
+import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_6';
+import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_6';
 
 const STORAGE_KEYS = {
   CATEGORY_ORDER: 'hos_studio_category_order_v1',
@@ -19,33 +19,12 @@ const STORAGE_KEYS = {
   THEME_ID: 'hos_studio_theme_id_v1',
   BDAY_FIRST_LAST: 'hos_studio_bday_format_v1',
   GEMINI_KEY: 'hos_studio_gemini_key_v1',
-  FOOTER_ORG: 'hos_studio_footer_org_v1',
-  FOOTER_ADDRESS: 'hos_studio_footer_address_v1',
-  FOOTER_NOTE: 'hos_studio_footer_note_v1',
 };
-
-const DEFAULT_FOOTER_ADDRESS = 'Van Tri Golf Compound, Thien Loc, Dong Anh, Hanoi, Vietnam';
-const LEGACY_FOOTER_ADDRESS = 'Van Tri Golf Compound, Tho Da, Kim No, Dong Anh, Hanoi, Vietnam';
-
-function loadSavedFooterAddress() {
-  const saved = localStorage.getItem(STORAGE_KEYS.FOOTER_ADDRESS);
-  if (saved === null || saved === LEGACY_FOOTER_ADDRESS) {
-    return DEFAULT_FOOTER_ADDRESS;
-  }
-  return saved;
-}
 
 const state = {
   newsletterTitle: '',
   subtitle: 'Office of the Head of School',
   introNote: '',
-  footerOrg:
-    localStorage.getItem(STORAGE_KEYS.FOOTER_ORG) ??
-    'Concordia International School Hanoi',
-  footerAddress: loadSavedFooterAddress(),
-  footerNote:
-    localStorage.getItem(STORAGE_KEYS.FOOTER_NOTE) ??
-    'Faculty & Staff Bulletin',
   blocks: [],
   categoryOrder: loadSavedCategoryOrder(),
   pinArchiveBottom: localStorage.getItem(STORAGE_KEYS.PIN_ARCHIVE) !== 'false',
@@ -200,11 +179,10 @@ function renderThemeBar() {
         <button
           type="button"
           data-theme-id="${t.id}"
-          class="theme-pill flex items-center gap-2 px-3 py-1 rounded text-xs font-medium transition-all cursor-pointer border ${
-            active
-              ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
-              : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
-          }"
+          class="theme-pill flex items-center gap-2 px-3 py-1 rounded text-xs font-medium transition-all cursor-pointer border ${active
+          ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+          : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'
+        }"
           title="${t.subtitle}"
         >
           <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${t.swatch || t.primary};"></span>
@@ -281,8 +259,7 @@ function renderBlocksList() {
       const inlineCategoryOptions = state.categoryOrder
         .map(
           (c, i) =>
-            `<option value="${c.id}" ${c.id === block.category ? 'selected' : ''}>0${
-              i + 1
+            `<option value="${c.id}" ${c.id === block.category ? 'selected' : ''}>0${i + 1
             } · ${c.badgeText}</option>`
         )
         .join('');
@@ -290,8 +267,7 @@ function renderBlocksList() {
       const editCategoryOptions = state.categoryOrder
         .map(
           (c, i) =>
-            `<option value="${c.id}" ${c.id === block.category ? 'selected' : ''}>0${
-              i + 1
+            `<option value="${c.id}" ${c.id === block.category ? 'selected' : ''}>0${i + 1
             } — ${c.label}</option>`
         )
         .join('');
@@ -340,8 +316,8 @@ function renderBlocksList() {
           </div>
           <div class="space-y-1.5 max-h-60 overflow-y-auto pr-1" data-archive-container="${block.id}">
             ${(block.archiveItems || [])
-              .map(
-                (item, aIdx) => `
+          .map(
+            (item, aIdx) => `
               <div class="flex items-center gap-2 bg-white p-2 rounded border border-slate-200">
                 <input
                   type="text"
@@ -357,11 +333,10 @@ function renderBlocksList() {
                   placeholder="https://docs.google.com/..."
                   class="w-1/2 px-2.5 py-1 text-xs border border-slate-300 rounded font-mono text-xs text-slate-700 focus:outline-none focus:border-[#005a34]"
                 />
-                ${
-                  item.url
-                    ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="px-1 text-slate-400 hover:text-slate-800 text-xs" title="Open Link">↗</a>`
-                    : ''
-                }
+                ${item.url
+                ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="px-1 text-slate-400 hover:text-slate-800 text-xs" title="Open Link">↗</a>`
+                : ''
+              }
                 <button
                   type="button"
                   data-remove-archive="${aIdx}"
@@ -370,17 +345,16 @@ function renderBlocksList() {
                 >&times;</button>
               </div>
             `
-              )
-              .join('')}
+          )
+          .join('')}
           </div>
         </div>
       `;
 
       return `
         <div
-          class="block-card group bg-white border ${
-            isExpanded ? 'border-slate-900' : 'border-slate-200 hover:border-slate-300'
-          } rounded-lg transition-all ${block.hidden ? 'opacity-45' : ''}"
+          class="block-card group bg-white border ${isExpanded ? 'border-slate-900' : 'border-slate-200 hover:border-slate-300'
+        } rounded-lg transition-all ${block.hidden ? 'opacity-45' : ''}"
           draggable="true"
           data-block-index="${index}"
           data-block-id="${block.id}"
@@ -434,18 +408,16 @@ function renderBlocksList() {
               <button
                 type="button"
                 data-toggle-expand="${block.id}"
-                class="px-2 py-0.5 text-[11px] font-medium rounded ${
-                  isExpanded
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                } cursor-pointer"
+                class="px-2 py-0.5 text-[11px] font-medium rounded ${isExpanded
+          ? 'bg-slate-900 text-white'
+          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        } cursor-pointer"
               >${isExpanded ? 'Close' : 'Edit'}</button>
             </div>
           </div>
 
-          ${
-            isExpanded
-              ? `
+          ${isExpanded
+          ? `
             <div class="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 bg-slate-50/70 space-y-3 text-xs">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
@@ -468,10 +440,9 @@ function renderBlocksList() {
                 </div>
               </div>
 
-              ${
-                isArchive
-                  ? archiveEditorHtml
-                  : `
+              ${isArchive
+            ? archiveEditorHtml
+            : `
               <div>
                 <div class="flex items-center justify-between mb-1">
                   <label class="block text-[11px] font-medium text-slate-600">
@@ -493,14 +464,13 @@ function renderBlocksList() {
                 >${bodyLinesText}</textarea>
               </div>
 
-              ${
-                allExtractedLinks.length > 0
-                  ? `
+              ${allExtractedLinks.length > 0
+              ? `
                 <div class="bg-white border border-slate-200 rounded p-2.5 space-y-1.5">
                   <div class="text-[11px] font-semibold text-slate-700">Hyperlinks in this section (edit URLs below):</div>
                   ${allExtractedLinks
-                    .map(
-                      (l, lIdx) => `
+                .map(
+                  (l, lIdx) => `
                     <div class="flex items-center gap-2">
                       <span class="text-[11px] font-medium text-slate-700 w-1/3 truncate" title="${l.text}">“${l.text}”</span>
                       <input
@@ -512,18 +482,17 @@ function renderBlocksList() {
                       <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="text-xs text-slate-400 hover:text-slate-800" title="Test link">↗</a>
                     </div>
                   `
-                    )
-                    .join('')}
+                )
+                .join('')}
                 </div>
               `
-                  : ''
-              }
+              : ''
+            }
               `
-              }
+          }
 
-              ${
-                !isArchive
-                  ? `
+              ${!isArchive
+            ? `
               <div>
                 <div class="flex items-center justify-between mb-1">
                   <label class="text-[11px] font-medium text-slate-600">Action Buttons (CTAs)</label>
@@ -534,10 +503,9 @@ function renderBlocksList() {
                   >+ Add Action Button</button>
                 </div>
                 <div data-cta-container="${block.id}">
-                  ${
-                    ctasEditorHtml ||
-                    '<p class="text-[11px] text-slate-400 italic">No standalone action buttons.</p>'
-                  }
+                  ${ctasEditorHtml ||
+            '<p class="text-[11px] text-slate-400 italic">No standalone action buttons.</p>'
+            }
                 </div>
               </div>
 
@@ -564,16 +532,15 @@ function renderBlocksList() {
                     Upload Image
                     <input type="file" accept="image/*" data-image-upload="${block.id}" class="hidden" />
                   </label>
-                  ${
-                    block.images && block.images.length > 0
-                      ? `<button type="button" data-clear-images="${block.id}" class="px-2 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded cursor-pointer">Clear (${block.images.length})</button>`
-                      : ''
-                  }
+                  ${block.images && block.images.length > 0
+              ? `<button type="button" data-clear-images="${block.id}" class="px-2 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded cursor-pointer">Clear (${block.images.length})</button>`
+              : ''
+            }
                 </div>
               </div>
               `
-                  : ''
-              }
+            : ''
+          }
 
               <div class="flex justify-between items-center pt-2 border-t border-slate-200">
                 <button
@@ -585,8 +552,8 @@ function renderBlocksList() {
               </div>
             </div>
           `
-              : ''
-          }
+          : ''
+        }
         </div>
       `;
     })
@@ -1046,9 +1013,6 @@ function renderPreview() {
     theme: getActiveTheme(),
     showBanner: state.showBanner,
     formatBirthdayFirstLast: state.formatBirthdayFirstLast,
-    footerOrg: state.footerOrg,
-    footerAddress: state.footerAddress,
-    footerNote: state.footerNote,
   });
 
   previewContainer.innerHTML = emailHtml;
@@ -1184,18 +1148,6 @@ function renderAll() {
   if (introInput && introInput.value !== state.introNote) {
     introInput.value = state.introNote;
   }
-  const footerOrgInput = document.getElementById('input-footer-org');
-  if (footerOrgInput && footerOrgInput.value !== state.footerOrg) {
-    footerOrgInput.value = state.footerOrg;
-  }
-  const footerAddressInput = document.getElementById('input-footer-address');
-  if (footerAddressInput && footerAddressInput.value !== state.footerAddress) {
-    footerAddressInput.value = state.footerAddress;
-  }
-  const footerNoteInput = document.getElementById('input-footer-note');
-  if (footerNoteInput && footerNoteInput.value !== state.footerNote) {
-    footerNoteInput.value = state.footerNote;
-  }
   renderThemeBar();
   renderBlocksList();
   renderPreview();
@@ -1254,9 +1206,6 @@ export async function copyRawHtmlCode() {
     theme: getActiveTheme(),
     showBanner: state.showBanner,
     formatBirthdayFirstLast: state.formatBirthdayFirstLast,
-    footerOrg: state.footerOrg,
-    footerAddress: state.footerAddress,
-    footerNote: state.footerNote,
   });
   await navigator.clipboard.writeText(emailHtml);
   showToast('Copied HTML source code to clipboard.');
@@ -1281,9 +1230,6 @@ export function downloadStandaloneHtmlArchive() {
     theme,
     showBanner: state.showBanner,
     formatBirthdayFirstLast: state.formatBirthdayFirstLast,
-    footerOrg: state.footerOrg,
-    footerAddress: state.footerAddress,
-    footerNote: state.footerNote,
   });
 
   const fullDoc = `<!DOCTYPE html>
@@ -1547,36 +1493,6 @@ export function initApp() {
     });
   }
 
-  const footerOrgInput = document.getElementById('input-footer-org');
-  if (footerOrgInput) {
-    footerOrgInput.value = state.footerOrg;
-    footerOrgInput.addEventListener('input', (e) => {
-      state.footerOrg = e.target.value;
-      localStorage.setItem(STORAGE_KEYS.FOOTER_ORG, state.footerOrg);
-      renderPreview();
-    });
-  }
-
-  const footerAddressInput = document.getElementById('input-footer-address');
-  if (footerAddressInput) {
-    footerAddressInput.value = state.footerAddress;
-    footerAddressInput.addEventListener('input', (e) => {
-      state.footerAddress = e.target.value;
-      localStorage.setItem(STORAGE_KEYS.FOOTER_ADDRESS, state.footerAddress);
-      renderPreview();
-    });
-  }
-
-  const footerNoteInput = document.getElementById('input-footer-note');
-  if (footerNoteInput) {
-    footerNoteInput.value = state.footerNote;
-    footerNoteInput.addEventListener('input', (e) => {
-      state.footerNote = e.target.value;
-      localStorage.setItem(STORAGE_KEYS.FOOTER_NOTE, state.footerNote);
-      renderPreview();
-    });
-  }
-
   document.getElementById('btn-sample-nov')?.addEventListener('click', () => loadSample('november_2026'));
   document.getElementById('btn-sample-sep')?.addEventListener('click', () => loadSample('september_2026'));
 
@@ -1649,9 +1565,8 @@ export function initApp() {
         const active =
           (state.isFullView && bMode === 'full') ||
           (!state.isFullView && bMode === state.previewMode);
-        b.className = `px-3 py-1 text-xs font-medium rounded cursor-pointer transition-all ${
-          active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-200'
-        }`;
+        b.className = `px-3 py-1 text-xs font-medium rounded cursor-pointer transition-all ${active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-200'
+          }`;
       });
       renderPreview();
     });
