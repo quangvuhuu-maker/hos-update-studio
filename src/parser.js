@@ -2,7 +2,7 @@
 
 const PRESERVED_ACRONYMS = new Set([
   'HOS', 'CISH', 'MUN', 'EARCOS', 'ISTE', 'ASCD', 'PD', 'AI', 'RSVP', 'Q&A',
-  'SAT', 'ACT', 'AP', 'IB', 'IT', 'HR', 'PDF', 'URL', 'AM', 'PM', 'UK', 'US',
+  'SAT', 'ACT', 'AP', 'IB', 'IT', 'HR', 'PDF', 'URL', 'AM', 'PM', 'UK',
   'VIP', 'BBQ', 'SY26-27', 'SY27-28', 'SY25-26', 'II', 'III', 'IV', 'FAQ',
 ]);
 const MINOR_WORDS = new Set([
@@ -53,11 +53,11 @@ export function normalizeAllCapsText(str) {
       })
       .join('');
   }
-  return str.replace(/\b([A-Z]{4,}(?:[\s,&]+[A-Z]{2,})*)\b/g, (match) => {
+  return str.replace(/\b([A-Z]{3,}(?:[\s,&]+[A-Z]{2,})+)\b|\b([A-Z]{5,})\b/g, (match) => {
     const tokens = match.split(/\s+/);
     const allAcronyms = tokens.every((t) => {
       const b = t.replace(/[^a-zA-Z0-9&]/g, '');
-      return PRESERVED_ACRONYMS.has(b) || b.length <= 3;
+      return PRESERVED_ACRONYMS.has(b);
     });
     if (allAcronyms) return match;
     return tokens
