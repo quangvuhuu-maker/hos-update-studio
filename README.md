@@ -23,7 +23,7 @@ A dedicated editorial publishing studio for designing, formatting, and generatin
    - Supports drag-and-drop manual re-ordering.
 3. **Bespoke Festive Themes & Vector Art**:
    - **Concordia Editorial** (Official Forest Green & Warm Gold)
-   - **Christmas & Advent** (Subtle pine boughs, ornaments, winter motifs)
+   - **Christmas** (Subtle pine boughs, ornaments, winter motifs)
    - **Tết Nguyên Đán** (Peach blossoms, apricot flowers, traditional patterns)
    - **Easter & Spring** (Pastel botanical accents, festive eggs)
    - **Autumn & Thanksgiving** (Warm amber, harvest leaves, subtle pumpkins)

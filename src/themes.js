@@ -142,7 +142,7 @@ export const THEMES = {
     textSecondary: '#483839',
     textMuted: '#736062',
     ruleColor: '#e8dfdf',
-    bannerNotice: 'Season’s Greetings & Blessed Advent to the Concordia Community',
+    bannerNotice: 'Season’s Greetings & Merry Christmas to the Concordia Community',
   },
   tet_lunar: {
     id: 'tet_lunar',

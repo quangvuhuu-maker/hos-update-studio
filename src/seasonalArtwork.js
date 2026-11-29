@@ -115,7 +115,7 @@ export function getSeasonalHeaderSvg(themeId) {
         <!-- Center Festive Typography Medallion -->
         <g transform="translate(340, 68)" text-anchor="middle">
           <rect x="-175" y="-32" width="350" height="58" rx="29" fill="#072416" fill-opacity="0.58" stroke="#f5d061" stroke-width="1" stroke-opacity="0.65"/>
-          <text y="-8" fill="#f5d061" font-family="Georgia, serif" font-size="11" letter-spacing="3" font-weight="bold">CHRISTMAS &amp; ADVENT EDITION</text>
+          <text y="-8" fill="#f5d061" font-family="Georgia, serif" font-size="11" letter-spacing="3" font-weight="bold">CHRISTMAS EDITION</text>
           <text y="14" fill="#ffffff" font-family="Georgia, serif" font-size="15.5" font-style="italic">Season’s Greetings to Our Concordia Community</text>
         </g>
       </svg>`;
