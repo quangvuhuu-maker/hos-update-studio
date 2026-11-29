@@ -1,17 +1,17 @@
 // Main Application Controller for HOS Monthly Update Studio — Editorial & Full-View Edition
-import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_9';
-import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_9';
+import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_10';
+import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_10';
 import {
   parseNewsletterHtml,
   sortBlocksByPriority,
   parseCalendarItems,
   parseBirthdayItems,
   classifyHeading,
-} from './parser.js?v=20261129_9';
-import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_9';
-import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js?v=20261129_9';
-import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_9';
-import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_9';
+} from './parser.js?v=20261129_10';
+import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_10';
+import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js?v=20261129_10';
+import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_10';
+import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_10';
 
 const STORAGE_KEYS = {
   CATEGORY_ORDER: 'hos_studio_category_order_v1',
@@ -22,6 +22,7 @@ const STORAGE_KEYS = {
   GEMINI_KEY: 'hos_studio_gemini_key_v1',
   HEADER_ALIGN: 'hos_studio_header_align_v1',
   HEADER_SIZE: 'hos_studio_header_size_v1',
+  DIVIDER_STYLE: 'hos_studio_divider_style_v1',
 };
 
 const state = {
@@ -30,6 +31,7 @@ const state = {
   introNote: '',
   headerAlign: localStorage.getItem(STORAGE_KEYS.HEADER_ALIGN) || 'left',
   headerSize: localStorage.getItem(STORAGE_KEYS.HEADER_SIZE) || 'md',
+  dividerStyle: localStorage.getItem(STORAGE_KEYS.DIVIDER_STYLE) || 'clean',
   blocks: [],
   categoryOrder: loadSavedCategoryOrder(),
   pinArchiveBottom: localStorage.getItem(STORAGE_KEYS.PIN_ARCHIVE) !== 'false',
@@ -1043,6 +1045,7 @@ function renderPreview() {
     formatBirthdayFirstLast: state.formatBirthdayFirstLast,
     headerAlign: state.headerAlign,
     headerSize: state.headerSize,
+    dividerStyle: state.dividerStyle,
   });
 
   previewContainer.innerHTML = emailHtml;
@@ -1257,6 +1260,7 @@ export async function copyRawHtmlCode() {
     formatBirthdayFirstLast: state.formatBirthdayFirstLast,
     headerAlign: state.headerAlign,
     headerSize: state.headerSize,
+    dividerStyle: state.dividerStyle,
   });
   await navigator.clipboard.writeText(emailHtml);
   showToast('Copied HTML source code to clipboard.');
@@ -1284,6 +1288,7 @@ export function downloadStandaloneHtmlArchive() {
     formatBirthdayFirstLast: state.formatBirthdayFirstLast,
     headerAlign: state.headerAlign,
     headerSize: state.headerSize,
+    dividerStyle: state.dividerStyle,
   });
 
   const fullDoc = `<!DOCTYPE html>
@@ -1581,6 +1586,25 @@ export function initApp() {
       state.headerSize = btn.getAttribute('data-header-size') || 'md';
       localStorage.setItem(STORAGE_KEYS.HEADER_SIZE, state.headerSize);
       updateHeaderSizeButtons();
+      renderPreview();
+    });
+  });
+
+  const updateDividerStyleButtons = () => {
+    document.querySelectorAll('[data-divider-style]').forEach((btn) => {
+      const val = btn.getAttribute('data-divider-style');
+      const active = val === state.dividerStyle;
+      btn.className = `px-2 py-0.5 text-[11px] font-medium rounded-xs cursor-pointer transition ${
+        active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
+      }`;
+    });
+  };
+  updateDividerStyleButtons();
+  document.querySelectorAll('[data-divider-style]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.dividerStyle = btn.getAttribute('data-divider-style') || 'clean';
+      localStorage.setItem(STORAGE_KEYS.DIVIDER_STYLE, state.dividerStyle);
+      updateDividerStyleButtons();
       renderPreview();
     });
   });

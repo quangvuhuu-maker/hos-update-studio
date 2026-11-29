@@ -162,11 +162,26 @@
 
       <!-- Palette / Seasonal Bar -->
       <div class="bg-slate-50 border-t border-slate-200/80 px-4 sm:px-6 py-2">
-        <div class="max-w-[1600px] mx-auto flex items-center gap-2 overflow-x-auto">
-          <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 shrink-0 mr-1">
-            Edition Theme
-          </span>
-          <div id="theme-selector-bar" class="flex items-center gap-1.5"></div>
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 overflow-x-auto">
+            <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 shrink-0 mr-1">
+              Edition Theme
+            </span>
+            <div id="theme-selector-bar" class="flex items-center gap-1.5"></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mr-0.5">
+              Divider Style
+            </span>
+            <div class="flex items-center gap-0.5 bg-white p-0.5 rounded border border-slate-200" title="Chọn kiểu ngăn cách giữa Header và các Section">
+              <button type="button" data-divider-style="clean"
+                class="px-2 py-0.5 text-[11px] font-medium rounded-xs bg-slate-900 text-white cursor-pointer transition">Clean</button>
+              <button type="button" data-divider-style="ribbon"
+                class="px-2 py-0.5 text-[11px] font-medium rounded-xs text-slate-600 hover:text-slate-900 cursor-pointer transition">Greeting Ribbon</button>
+              <button type="button" data-divider-style="accent"
+                class="px-2 py-0.5 text-[11px] font-medium rounded-xs text-slate-600 hover:text-slate-900 cursor-pointer transition">Left Accent</button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -445,7 +460,7 @@
   </dialog>
 
   <script type="module">
-    import { initApp } from './src/app.js?v=20261129_9';
+    import { initApp } from './src/app.js?v=20261129_10';
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>

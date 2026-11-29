@@ -1,8 +1,8 @@
 // Editorial & Swiss Typography Newsletter Renderer with Bespoke Seasonal Illustrations
-import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_9';
-import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_9';
-import { formatPersonName } from './parser.js?v=20261129_9';
-import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_9';
+import { CONCORDIA_BANNER_B64, CONCORDIA_BANNER_LEFT_B64 } from './sampleData.js?v=20261129_10';
+import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_10';
+import { formatPersonName } from './parser.js?v=20261129_10';
+import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_10';
 
 const SERIF_STACK = `Georgia, 'Times New Roman', Times, serif`;
 const SANS_STACK = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
@@ -36,9 +36,20 @@ function softenExcessiveBold(htmlStr, linkColor) {
   return styleInlineLinks(htmlStr, linkColor);
 }
 
-function renderSectionKicker(kickerText, sectionNumber, theme, isPrimary = false) {
-  const topBorder = isPrimary ? `2px solid ${theme.primary}` : `1px solid ${theme.textMain}`;
+function renderSectionKicker(kickerText, sectionNumber, theme, isPrimary = false, dividerStyle = 'clean') {
   const motifSvg = getSeasonalSectionMotifSvg(theme.id);
+
+  if (dividerStyle === 'accent') {
+    return `
+      <div class="hos-section-kicker" style="border-left: 3px solid ${theme.primary}; padding: 2px 0 2px 10px; margin-top: ${isPrimary ? '0' : '8px'}; margin-bottom: 16px;">
+        <div style="font-family: ${SANS_STACK}; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; color: ${theme.primary}; line-height: 1.4;">
+          ${motifSvg}<span style="vertical-align: middle;">${kickerText}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  const topBorder = isPrimary ? `2px solid ${theme.primary}` : `1px solid ${theme.textMain}`;
 
   return `
     <div class="hos-section-kicker" style="border-top: ${topBorder}; padding-top: 10px; margin-bottom: 18px;">
@@ -500,6 +511,7 @@ export function renderNewsletterEmailHtml({
   formatBirthdayFirstLast = false,
   headerAlign = 'left',
   headerSize = 'md',
+  dividerStyle = 'clean',
 }) {
   const safeAlign = ['left', 'center', 'right'].includes(headerAlign) ? headerAlign : 'left';
   const sizeMap = {
@@ -532,9 +544,24 @@ export function renderNewsletterEmailHtml({
     : '';
 
   const seasonalArtworkSvg = getSeasonalHeaderSvg(theme.id);
+  const heroBottomBorder =
+    dividerStyle === 'accent'
+      ? `2px solid ${theme.accent}`
+      : dividerStyle === 'ribbon' && theme.bannerNotice
+      ? 'none'
+      : `1px solid ${theme.ruleColor}`;
   const seasonalHeroHtml = seasonalArtworkSvg
-    ? `<div class="hos-seasonal-hero" style="width: 100%; overflow: hidden; border-bottom: 2px solid ${theme.accent};">${seasonalArtworkSvg}</div>`
+    ? `<div class="hos-seasonal-hero" style="width: 100%; overflow: hidden; border-bottom: ${heroBottomBorder};">${seasonalArtworkSvg}</div>`
     : '';
+
+  const greetingRibbonHtml =
+    dividerStyle === 'ribbon' && theme.bannerNotice
+      ? `
+      <div class="hos-keep-together" style="background-color: ${theme.primaryLight}; border-top: 1px solid ${theme.primaryBorder}; border-bottom: 1px solid ${theme.primaryBorder}; padding: 8px 40px; text-align: center; font-family: ${SERIF_STACK}; font-size: 12px; font-style: italic; color: ${theme.primary}; letter-spacing: 0.02em;">
+        ${theme.bannerNotice}
+      </div>
+    `
+      : '';
 
   const introNoteHtml = introNote.trim()
     ? `
@@ -559,7 +586,8 @@ export function renderNewsletterEmailHtml({
           catMeta.kicker || catMeta.label,
           sectionCounter,
           theme,
-          sectionCounter === 1
+          sectionCounter === 1,
+          dividerStyle
         );
         lastCategory = block.category;
       }
@@ -604,6 +632,7 @@ export function renderNewsletterEmailHtml({
   <div class="hos-email-card" style="max-width: 680px; margin: 0 auto; background-color: #ffffff; border: 1px solid ${theme.ruleColor};">
     ${bannerHtml}
     ${seasonalHeroHtml}
+    ${greetingRibbonHtml}
     ${fallbackMastheadHtml}
 
     <!-- Main Editorial Body -->
