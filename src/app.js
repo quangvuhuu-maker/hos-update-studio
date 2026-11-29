@@ -1,17 +1,17 @@
 // Main Application Controller for HOS Monthly Update Studio — Editorial & Full-View Edition
-import { SAMPLE_UPDATES } from './sampleData.js';
-import { DEFAULT_CATEGORIES, THEMES } from './themes.js';
+import { SAMPLE_UPDATES } from './sampleData.js?v=20261129_3';
+import { DEFAULT_CATEGORIES, THEMES } from './themes.js?v=20261129_3';
 import {
   parseNewsletterHtml,
   sortBlocksByPriority,
   parseCalendarItems,
   parseBirthdayItems,
   classifyHeading,
-} from './parser.js';
-import { renderNewsletterEmailHtml } from './emailRenderer.js';
-import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js';
-import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js';
-import { convertDocxFileToHtml } from './docxImporter.js';
+} from './parser.js?v=20261129_3';
+import { renderNewsletterEmailHtml } from './emailRenderer.js?v=20261129_3';
+import { convertSvgElementsToPngInContainer } from './seasonalArtwork.js?v=20261129_3';
+import { generateHosIntroWithGemini, refineBlocksWithGemini } from './aiHelper.js?v=20261129_3';
+import { convertDocxFileToHtml } from './docxImporter.js?v=20261129_3';
 
 const STORAGE_KEYS = {
   CATEGORY_ORDER: 'hos_studio_category_order_v1',
@@ -1059,6 +1059,8 @@ function renderPreview() {
     codeContainer.value = emailHtml;
   }
 
+  applyPrintPageStyles('seamless');
+
   const wrapper = document.getElementById('preview-viewport-wrapper');
   const codeWrap = document.getElementById('preview-code-wrapper');
   if (wrapper && codeWrap) {
@@ -1258,6 +1260,236 @@ export async function copyRawHtmlCode() {
   showToast('Copied HTML source code to clipboard.');
 }
 
+function getSafeArchiveFilename(ext = 'html') {
+  const rawTitle = (state.newsletterTitle || 'HOS Monthly Update').trim();
+  const slug = rawTitle
+    .replace(/[\\/:*?"<>|]+/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return `${slug}.${ext}`;
+}
+
+export function downloadStandaloneHtmlArchive() {
+  const theme = getActiveTheme();
+  const emailHtml = renderNewsletterEmailHtml({
+    newsletterTitle: state.newsletterTitle,
+    subtitle: state.subtitle,
+    introNote: state.introNote,
+    blocks: state.blocks,
+    theme,
+    showBanner: state.showBanner,
+    formatBirthdayFirstLast: state.formatBirthdayFirstLast,
+    footerOrg: state.footerOrg,
+    footerAddress: state.footerAddress,
+    footerNote: state.footerNote,
+  });
+
+  const fullDoc = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${(state.newsletterTitle || 'HOS Monthly Update').replace(/</g, '&lt;')}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: ${theme.pageBg};">
+${emailHtml}
+</body>
+</html>`;
+
+  const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = getSafeArchiveFilename('html');
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(`Saved archive file "${a.download}"`);
+}
+
+function applyPrintPageStyles(mode = 'seamless') {
+  if (typeof document === 'undefined') return;
+  const printMount = document.getElementById('print-only-mount');
+  if (!printMount) return;
+
+  let styleEl = document.getElementById('dynamic-print-page-style');
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'dynamic-print-page-style';
+    document.head.appendChild(styleEl);
+  }
+
+  const theme = getActiveTheme();
+
+  if (mode === 'seamless') {
+    // Measure exact height at 736px (680px card + 28px framing on left/right)
+    const prevCss = printMount.style.cssText;
+    printMount.style.cssText =
+      'display: block !important; position: fixed !important; left: -9999px !important; top: 0 !important; width: 736px !important; margin: 0 !important; padding: 0 !important; visibility: hidden !important;';
+    const outerEl = printMount.querySelector('.hos-email-outer');
+    const prevOuterPad = outerEl ? outerEl.style.padding : '';
+    if (outerEl) outerEl.style.padding = '28px 28px';
+
+    const measuredPx = Math.ceil(printMount.scrollHeight);
+
+    if (outerEl) outerEl.style.padding = prevOuterPad;
+    printMount.style.cssText = prevCss;
+
+    const pageWidthPx = 736;
+    const pageHeightPx = Math.max(980, measuredPx + 44);
+    const widthIn = (pageWidthPx / 96).toFixed(3);
+    const heightIn = Math.min(198, pageHeightPx / 96).toFixed(3);
+
+    styleEl.textContent = `
+      @page {
+        size: ${widthIn}in ${heightIn}in;
+        margin: 0mm !important;
+      }
+      @media print {
+        html, body {
+          width: ${pageWidthPx}px !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          background: ${theme.pageBg} !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        #print-only-mount {
+          display: block !important;
+          width: ${pageWidthPx}px !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: hidden !important;
+        }
+        #print-only-mount .hos-email-outer {
+          background-color: ${theme.pageBg} !important;
+          padding: 28px 28px !important;
+        }
+        #print-only-mount .hos-email-card {
+          max-width: 680px !important;
+          width: 680px !important;
+          margin: 0 auto !important;
+          border: 1px solid ${theme.ruleColor} !important;
+        }
+        #print-only-mount * {
+          break-inside: auto !important;
+          page-break-inside: auto !important;
+          break-before: auto !important;
+          page-break-before: auto !important;
+          break-after: auto !important;
+          page-break-after: auto !important;
+        }
+      }
+    `;
+  } else {
+    styleEl.textContent = `
+      @page {
+        size: A4 portrait;
+        margin: 12mm 12mm 14mm 12mm !important;
+      }
+      @media print {
+        html, body {
+          width: auto !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #ffffff !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        #print-only-mount {
+          display: block !important;
+          width: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        #print-only-mount .hos-email-outer {
+          background-color: #ffffff !important;
+          padding: 0 !important;
+        }
+        #print-only-mount .hos-email-card {
+          max-width: 100% !important;
+          width: 100% !important;
+          border: none !important;
+          margin: 0 !important;
+        }
+        #print-only-mount .hos-email-body {
+          padding: 18px 4px 12px 4px !important;
+        }
+        #print-only-mount h1,
+        #print-only-mount h2,
+        #print-only-mount h3,
+        #print-only-mount h4,
+        #print-only-mount .hos-section-kicker {
+          break-after: avoid !important;
+          page-break-after: avoid !important;
+        }
+        #print-only-mount p {
+          orphans: 3;
+          widows: 3;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+        #print-only-mount .hos-keep-together,
+        #print-only-mount .hos-article-compact,
+        #print-only-mount img,
+        #print-only-mount svg {
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+        #print-only-mount .hos-cta-bar {
+          break-before: avoid !important;
+          page-break-before: avoid !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+        #print-only-mount table[width="100%"],
+        #print-only-mount .hos-data-table {
+          width: 100% !important;
+          max-width: 100% !important;
+          border-collapse: collapse !important;
+        }
+        #print-only-mount .hos-data-table {
+          table-layout: fixed !important;
+        }
+        #print-only-mount thead {
+          display: table-header-group !important;
+        }
+        #print-only-mount tr {
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+        #print-only-mount .hos-data-table th,
+        #print-only-mount .hos-data-table td {
+          word-wrap: break-word !important;
+          overflow-wrap: break-word !important;
+          word-break: break-word !important;
+          white-space: normal !important;
+          padding: 7px 9px !important;
+          font-size: 11.5px !important;
+        }
+      }
+    `;
+  }
+}
+
+export function triggerPrintPdf(mode = 'seamless') {
+  applyPrintPageStyles(mode);
+  const prevTitle = document.title;
+  document.title = (state.newsletterTitle || 'HOS Monthly Update').trim();
+
+  const restore = () => {
+    document.title = prevTitle;
+    applyPrintPageStyles('seamless');
+    window.removeEventListener('afterprint', restore);
+  };
+  window.addEventListener('afterprint', restore);
+
+  requestAnimationFrame(() => {
+    window.print();
+  });
+}
+
 export function initApp() {
   const defaultSample = SAMPLE_UPDATES.november_2026;
   const parsed = parseNewsletterHtml(defaultSample.rawHtml);
@@ -1411,8 +1643,12 @@ export function initApp() {
 
   document.getElementById('btn-copy-email')?.addEventListener('click', copyNewsletterForEmail);
   document.getElementById('btn-copy-html')?.addEventListener('click', copyRawHtmlCode);
+  document.getElementById('btn-download-html')?.addEventListener('click', downloadStandaloneHtmlArchive);
+  document.getElementById('btn-save-seamless-pdf')?.addEventListener('click', () => {
+    triggerPrintPdf('seamless');
+  });
   document.getElementById('btn-print-pdf')?.addEventListener('click', () => {
-    window.print();
+    triggerPrintPdf('a4');
   });
 
   const pasteDialog = document.getElementById('dialog-paste-import');

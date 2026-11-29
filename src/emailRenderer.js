@@ -1,8 +1,8 @@
 // Editorial & Swiss Typography Newsletter Renderer with Bespoke Seasonal Illustrations
-import { CONCORDIA_BANNER_B64 } from './sampleData.js';
-import { DEFAULT_CATEGORIES } from './themes.js';
-import { formatPersonName } from './parser.js';
-import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js';
+import { CONCORDIA_BANNER_B64 } from './sampleData.js?v=20261129_3';
+import { DEFAULT_CATEGORIES } from './themes.js?v=20261129_3';
+import { formatPersonName } from './parser.js?v=20261129_3';
+import { getSeasonalHeaderSvg, getSeasonalSectionMotifSvg } from './seasonalArtwork.js?v=20261129_3';
 
 const SERIF_STACK = `Georgia, 'Times New Roman', Times, serif`;
 const SANS_STACK = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`;
@@ -65,7 +65,7 @@ function renderCtaActions(ctas, theme) {
     .join('');
 
   return `
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top: 12px; border-collapse: collapse;">
+    <table class="hos-cta-bar" role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top: 12px; border-collapse: collapse;">
       <tr>
         ${itemsHtml}
       </tr>
@@ -177,7 +177,7 @@ function renderBirthdaysSection(block, theme, formatFirstLast, kickerHtml) {
   };
 
   return `
-    <div style="margin-bottom: 36px;">
+    <div class="hos-article-block hos-keep-together" style="margin-bottom: 36px;">
       ${kickerHtml}
       <div style="margin-bottom: 12px;">
         <h2 style="margin: 0; font-family: ${SERIF_STACK}; font-size: 19px; font-weight: 400; color: ${theme.textMain};">
@@ -302,7 +302,7 @@ function renderArchiveSection(block, theme, kickerHtml) {
     .join('');
 
   return `
-    <div style="margin-top: 40px; padding-top: 4px;">
+    <div class="hos-article-block hos-keep-together" style="margin-top: 40px; padding-top: 4px;">
       ${kickerHtml}
       <h3 style="margin: 0 0 10px 0; font-family: ${SERIF_STACK}; font-size: 16px; font-weight: 400; color: ${theme.textMain};">
         ${block.title || 'HOS Update Archive'}
@@ -332,17 +332,18 @@ function renderTables(tables, theme) {
         return `${Math.floor(100 / colCount)}%`;
       };
 
-      const renderRow = (row, isHeader) => {
+      const renderRow = (row, isHeader, isLastBodyRow = false) => {
         const cellsHtml = row
           .map((cell, cIdx) => {
             const w = getColWidth(cIdx);
-            const leftPad = cIdx === 0 ? '0' : '10px';
+            const rightBorder = cIdx < row.length - 1 ? `border-right: 1px solid ${theme.ruleColor};` : '';
             if (isHeader) {
-              return `<th align="left" width="${w}" style="width: ${w}; padding: 8px 10px 8px ${leftPad}; font-family: ${SANS_STACK}; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: ${theme.textMuted}; border-bottom: 1.5px solid ${theme.textMain}; word-wrap: break-word; overflow-wrap: break-word;">${cell.text}</th>`;
+              return `<th align="left" width="${w}" style="width: ${w}; padding: 9px 12px; background-color: ${theme.primaryLight}; font-family: ${SANS_STACK}; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: ${theme.primary}; border-bottom: 1.5px solid ${theme.primaryBorder}; ${rightBorder} word-wrap: break-word; overflow-wrap: break-word;">${cell.text}</th>`;
             }
             const cellColor = cIdx === 0 ? theme.textMain : theme.textSecondary;
             const cellSize = cIdx === 0 ? '13.5px' : '13px';
-            return `<td width="${w}" style="width: ${w}; padding: 10px 10px 10px ${leftPad}; font-family: ${SANS_STACK}; font-size: ${cellSize}; color: ${cellColor}; border-bottom: 1px solid ${theme.ruleColor}; line-height: 1.5; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word;">${softenExcessiveBold(
+            const bottomBorder = isLastBodyRow ? 'none' : `1px solid ${theme.ruleColor}`;
+            return `<td width="${w}" style="width: ${w}; padding: 10px 12px; font-family: ${SANS_STACK}; font-size: ${cellSize}; color: ${cellColor}; border-bottom: ${bottomBorder}; ${rightBorder} line-height: 1.5; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word;">${softenExcessiveBold(
               cell.html,
               theme.primary
             )}</td>`;
@@ -352,17 +353,17 @@ function renderTables(tables, theme) {
       };
 
       const headerRowHtml = tbl.rows.length > 0 ? `<thead>${renderRow(tbl.rows[0], true)}</thead>` : '';
+      const bodyRows = tbl.rows.slice(1);
       const bodyRowsHtml =
-        tbl.rows.length > 1
-          ? `<tbody>${tbl.rows
-              .slice(1)
-              .map((row) => renderRow(row, false))
+        bodyRows.length > 0
+          ? `<tbody>${bodyRows
+              .map((row, idx) => renderRow(row, false, idx === bodyRows.length - 1))
               .join('')}</tbody>`
           : '';
 
       return `
         <div style="margin: 16px 0 18px 0;">
-          <table class="hos-data-table" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; table-layout: fixed; width: 100%;">
+          <table class="hos-data-table" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; table-layout: fixed; width: 100%; border: 1px solid ${theme.ruleColor};">
             ${headerRowHtml}
             ${bodyRowsHtml}
           </table>
@@ -460,8 +461,15 @@ function renderStandardArticle(block, theme, kickerHtml, isSubItemInSameCategory
     ? `<div style="border-top: 1px solid ${theme.ruleColor}; margin: 24px 0 20px 0;"></div>`
     : kickerHtml;
 
+  const hasTables = block.tables && block.tables.length > 0;
+  const totalChars = paragraphsToRender.reduce((acc, p) => acc + (p.text?.length || 0), 0);
+  const articleClass =
+    !hasTables && totalChars < 1200
+      ? 'hos-article-block hos-article-compact'
+      : 'hos-article-block hos-article-with-table';
+
   return `
-    <div style="margin-bottom: 28px;">
+    <div class="${articleClass}" style="margin-bottom: 28px;">
       ${topDivider}
       <h3 style="margin: 0 0 10px 0; font-family: ${SERIF_STACK}; font-size: 18.5px; font-weight: 400; color: ${theme.textMain}; line-height: 1.35; letter-spacing: -0.01em;">
         ${block.title}
