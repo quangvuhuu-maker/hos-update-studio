@@ -126,7 +126,7 @@ export const THEMES = {
   },
   christmas_festive: {
     id: 'christmas_festive',
-    name: 'Advent & Christmas',
+    name: 'Christmas',
     subtitle: 'Deep Crimson, Pine Green & Warm Parchment',
     swatch: '#7f1d22',
     primary: '#7f1d22',
